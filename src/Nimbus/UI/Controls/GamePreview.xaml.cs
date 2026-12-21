@@ -22,13 +22,6 @@ public partial class GamePreview : UserControl
         Snow.SizeChanged += (_, _) => RefreshSnow(restart: true);
     }
 
-    /// <summary>How tall it is when it isn't folded in; the cards keep the size that goes with it.</summary>
-    public double FullHeight
-    {
-        get => Screen.Height * ScreenScale.ScaleY;
-        set => ScreenScale.ScaleX = ScreenScale.ScaleY = value / Screen.Height;
-    }
-
     public bool MenuOpen
     {
         get => ViewPicker.SelectedIndex == 1;
@@ -106,8 +99,11 @@ public partial class GamePreview : UserControl
             Snow.Start();
     }
 
-    private void Root_SizeChanged(object sender, SizeChangedEventArgs e) =>
+    private void Root_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
         Root.Clip = new RectangleGeometry(new Rect(e.NewSize), 18, 18);
+        ScreenScale.ScaleX = ScreenScale.ScaleY = e.NewSize.Height / Screen.Height;
+    }
 
     private static void Show(UIElement element, bool visible) => element.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
 

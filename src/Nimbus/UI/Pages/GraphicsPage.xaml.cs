@@ -11,7 +11,7 @@ using Nimbus.Roblox;
 namespace Nimbus.UI.Pages;
 
 /// <summary>How Roblox looks and runs.</summary>
-public partial class GraphicsPage : UserControl, IPage, IPreviewPage
+public partial class GraphicsPage : UserControl, IPage
 {
     private const string LogIdent = "GraphicsPage";
 
@@ -133,13 +133,6 @@ public partial class GraphicsPage : UserControl, IPage, IPreviewPage
         PreviewFront.Background = new ImageBrush(PreviewPicture.Load(name)) { Stretch = Stretch.UniformToFill };
         if (PreviewBack.Background is not null)
             PreviewFront.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)));
-    }
-
-    bool IPreviewPage.HoldPreview(double offset, double viewport)
-    {
-        var (_, folded, held) = HeldPreview.Hold(Preview, Picture, Rows, VisualRows.ActualHeight - 90, offset, viewport);
-        PreviewNoteBox.Opacity = 1 - folded; // the strip is too small to cover part of it
-        return held;
     }
 
     private void RefreshFpsDescription()

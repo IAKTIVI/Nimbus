@@ -134,15 +134,13 @@ public partial class MainWindow : Window
     {
         SearchBox.Clear();
         Nav.SelectedItem = hit.Tab;
-        PageScroller.ScrollToTop(); // a row above could end up behind the preview
         SettingSearch.Reveal(hit.Row);
     }
 
     /// <summary>Once the page is scrolled, its top edge fades out so rows don't run hard into the page title.</summary>
     private void PageScroller_ScrollChanged(object sender, ScrollChangedEventArgs e)
     {
-        bool held = PageHost.Content is IPreviewPage page && page.HoldPreview(PageScroller.VerticalOffset, PageScroller.ViewportHeight);
-        PageScroller.OpacityMask = PageScroller.VerticalOffset > 0 && !held ? TopFade : null;
+        PageScroller.OpacityMask = PageScroller.VerticalOffset > 0 ? TopFade : null;
     }
 
     private static readonly Brush TopFade = CreateTopFade();
