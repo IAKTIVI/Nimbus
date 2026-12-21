@@ -9,8 +9,6 @@ namespace Nimbus.UI.Controls;
 /// <summary>What Nimbus puts over Roblox with the current settings, on the picture of the example scene.</summary>
 public partial class GamePreview : UserControl
 {
-    private const double ScreenHeight = 400; // the height the cards are laid out for; the widget menu just fits
-
     private WidgetSettings _widgets = new();
     private bool _location;
 
@@ -22,6 +20,13 @@ public partial class GamePreview : UserControl
         Card.SizeChanged += (_, _) => PlaceCard();
         CardArea.SizeChanged += (_, _) => PlaceCard();
         Snow.SizeChanged += (_, _) => RefreshSnow(restart: true);
+    }
+
+    /// <summary>How tall it is when it isn't folded in; the cards keep the size that goes with it.</summary>
+    public double FullHeight
+    {
+        get => Screen.Height * ScreenScale.ScaleY;
+        set => ScreenScale.ScaleX = ScreenScale.ScaleY = value / Screen.Height;
     }
 
     public bool MenuOpen
@@ -101,11 +106,8 @@ public partial class GamePreview : UserControl
             Snow.Start();
     }
 
-    private void Root_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
+    private void Root_SizeChanged(object sender, SizeChangedEventArgs e) =>
         Root.Clip = new RectangleGeometry(new Rect(e.NewSize), 18, 18);
-        ScreenScale.ScaleX = ScreenScale.ScaleY = e.NewSize.Height / ScreenHeight;
-    }
 
     private static void Show(UIElement element, bool visible) => element.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
 

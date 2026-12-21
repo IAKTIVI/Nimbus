@@ -5,8 +5,10 @@
              xmlns:p="clr-namespace:Nimbus.UI.Pages">
     <StackPanel>
 
-        <!-- What the options below put over the game; stays in view while they scroll past -->
-        <c:GamePreview x:Name="Preview" Height="300" />
+        <!-- What the options below put over the game; folds in to a strip and stays in view while they scroll past -->
+        <Grid x:Name="PreviewSpace" Height="300">
+            <c:GamePreview x:Name="Preview" VerticalAlignment="Top" Height="300" />
+        </Grid>
 
         <StackPanel x:Name="Rows">
             <p:WidgetsPage x:Name="Widgets" />

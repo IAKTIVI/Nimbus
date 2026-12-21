@@ -6,14 +6,16 @@
              xmlns:c="clr-namespace:Nimbus.UI.Controls">
     <StackPanel>
 
-        <!-- What the settings below do to one real Roblox scene; stays in view while they scroll past -->
-        <Grid x:Name="Preview" Height="300" Margin="0,0,0,12" RenderOptions.BitmapScalingMode="HighQuality"
+        <!-- What the settings below do to one real Roblox scene; folds in to a strip and stays in view while they scroll past -->
+        <Grid x:Name="Preview" Height="300" Margin="0,0,0,12">
+        <Grid x:Name="Picture" VerticalAlignment="Top" Height="300" RenderOptions.BitmapScalingMode="HighQuality"
               AutomationProperties.Name="{l:T Appearance.Preview}">
             <Border x:Name="PreviewBack" CornerRadius="18" />
             <Border x:Name="PreviewFront" CornerRadius="18" />
-            <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12" Padding="10,5" Background="#B315151C" CornerRadius="10">
+            <Border x:Name="PreviewNoteBox" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12" Padding="10,5" Background="#B315151C" CornerRadius="10">
                 <TextBlock x:Name="PreviewNote" FontSize="11.5" Foreground="#D9F3F3F7" />
             </Border>
+        </Grid>
         </Grid>
 
         <StackPanel x:Name="Rows">

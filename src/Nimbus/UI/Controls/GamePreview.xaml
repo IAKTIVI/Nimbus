@@ -27,8 +27,8 @@
     <Grid x:Name="Root" SizeChanged="Root_SizeChanged">
         <Border x:Name="Backdrop" />
 
-        <!-- The game screen: everything on it is laid out at its real size and scaled down together -->
-        <Grid x:Name="Screen" IsHitTestVisible="False">
+        <!-- The game screen: everything on it is laid out at its real size and scaled down together; folded in, its top part shows -->
+        <Grid x:Name="Screen" Height="400" VerticalAlignment="Top" IsHitTestVisible="False">
             <Grid.LayoutTransform>
                 <ScaleTransform x:Name="ScreenScale" />
             </Grid.LayoutTransform>

@@ -22,8 +22,11 @@ public partial class InGamePage : UserControl, IPage, IPreviewPage
     }
 
     /// <summary>Held until the server location row, the last one it shows, is about to scroll away.</summary>
-    bool IPreviewPage.HoldPreview(double offset, double viewport) =>
-        HeldPreview.Hold(Preview, Rows, Widgets.ActualHeight + 30, offset, viewport);
+    bool IPreviewPage.HoldPreview(double offset, double viewport)
+    {
+        (Preview.FullHeight, _, bool held) = HeldPreview.Hold(PreviewSpace, Preview, Rows, Widgets.ActualHeight + 30, offset, viewport);
+        return held;
+    }
 
     /// <param name="menuOpen">Switches the preview to the view where the clicked setting shows; null keeps the current one.</param>
     private void RefreshPreview(bool? menuOpen = null)
