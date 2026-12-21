@@ -31,6 +31,9 @@ public sealed class Settings
     /// <summary>A Roblox version hash such as "version-5a21b87bbc2641cf"; null means always use the latest.</summary>
     public string? PinnedVersion { get; set; }
 
+    /// <summary>The Roblox release channel to start, e.g. "ztestsomething"; empty means LIVE, the normal release.</summary>
+    public string Channel { get; set; } = "";
+
     // Engine (FastFlags)
     public EngineSettings Engine { get; set; } = new();
 

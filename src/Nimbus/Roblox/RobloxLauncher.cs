@@ -10,16 +10,16 @@ internal static class RobloxLauncher
     /// <summary>The name Roblox gives its single-instance event.</summary>
     private const string SingletonName = "ROBLOX_singletonEvent";
 
-    public static Process Start(string versionDirectory, LaunchRequest request)
+    public static Process Start(string versionDirectory, LaunchRequest request, string channel)
     {
         var startInfo = new ProcessStartInfo(Path.Combine(versionDirectory, RobloxDeployment.PlayerExe))
         {
             WorkingDirectory = versionDirectory,
             UseShellExecute = false,
         };
-        startInfo.ArgumentList.Add(request.RobloxArgument);
+        startInfo.ArgumentList.Add(request.ArgumentFor(channel));
 
-        Logger.Info(LogIdent, $"Starting Roblox ({request.Kind})");
+        Logger.Info(LogIdent, $"Starting Roblox ({request.Kind}, channel {ReleaseChannel.Display(channel)})");
         return Process.Start(startInfo) ?? throw new InvalidOperationException("Roblox didn't start");
     }
 

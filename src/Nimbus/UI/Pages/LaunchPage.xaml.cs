@@ -13,6 +13,7 @@ public partial class LaunchPage : UserControl
 
     private readonly RobloxDeployment _deployment = RobloxDeployment.CreateDefault();
     private bool _busy;
+    private CancellationTokenSource? _channelCheck;
 
     public LaunchPage()
     {
@@ -23,12 +24,14 @@ public partial class LaunchPage : UserControl
         PinToggle.IsChecked = App.Settings.PinnedVersion is not null;
         PinHashBox.Text = App.Settings.PinnedVersion ?? "";
         UpdatePinRow();
+        ChannelBox.Text = App.Settings.Channel;
+        ChannelPicker.SelectedIndex = App.Settings.Channel.Length == 0 ? 0 : 1;
 
         Loaded += async (_, _) =>
         {
             RefreshInstalled();
             RefreshProtocol();
-            await CheckForUpdatesAsync();
+            await Task.WhenAll(CheckForUpdatesAsync(), CheckChannelAsync());
         };
     }
 
@@ -78,7 +81,7 @@ public partial class LaunchPage : UserControl
         CheckButton.IsEnabled = false;
         try
         {
-            var latest = await _deployment.GetLatestVersionAsync(CancellationToken.None);
+            var (latest, _) = await _deployment.GetLatestOrLiveAsync(App.Settings.Channel, CancellationToken.None);
             string? installed = InstalledVersion;
 
             if (installed is null)
@@ -231,6 +234,68 @@ public partial class LaunchPage : UserControl
             Logger.Error(LogIdent, ex);
             DesktopToggle.IsChecked = !show;
         }
+    }
+
+    private async void Channel_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        ChannelNameRow.Visibility = ChannelPicker.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
+        if (IsLoaded)
+            await SaveChannelAsync();
+    }
+
+    private async void ChannelName_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (IsLoaded)
+            await SaveChannelAsync();
+    }
+
+    private async Task SaveChannelAsync()
+    {
+        string channel = ChannelPicker.SelectedIndex == 1 ? ReleaseChannel.Parse(ChannelBox.Text) ?? ReleaseChannel.Live : ReleaseChannel.Live;
+        if (channel != App.Settings.Channel)
+        {
+            App.Settings.Channel = channel;
+            App.SaveSettings();
+        }
+
+        if (await CheckChannelAsync())
+            await CheckForUpdatesAsync();
+    }
+
+    /// <summary>Says under the name whether Roblox offers that channel. Returns false when newer typing took over.</summary>
+    private async Task<bool> CheckChannelAsync()
+    {
+        _channelCheck?.Cancel();
+        var check = _channelCheck = new CancellationTokenSource();
+
+        string? channel = ReleaseChannel.Parse(ChannelBox.Text);
+        if (ChannelPicker.SelectedIndex != 1 || channel is null or ReleaseChannel.Live)
+        {
+            ChannelNameRow.Description = Loc.T(channel is null ? "LaunchPage.ChannelInvalid" : "Launch.ChannelNameDesc");
+            return true;
+        }
+
+        ChannelNameRow.Description = Loc.T("LaunchPage.Checking");
+        try
+        {
+            await Task.Delay(600, check.Token); // still typing
+            var latest = await _deployment.GetLatestVersionAsync(channel, check.Token);
+            ChannelNameRow.Description = Loc.T("LaunchPage.ChannelWorks", latest.Version);
+        }
+        catch (ChannelUnavailableException) when (!check.IsCancellationRequested)
+        {
+            ChannelNameRow.Description = Loc.T("LaunchPage.ChannelLocked");
+        }
+        catch (Exception ex)
+        {
+            if (check.IsCancellationRequested)
+                return false;
+
+            Logger.Warn(LogIdent, $"Channel check failed: {ex.Message}");
+            ChannelNameRow.Description = Loc.T("LaunchPage.CheckFailed");
+        }
+
+        return true;
     }
 
     private async void Pin_Click(object sender, RoutedEventArgs e)

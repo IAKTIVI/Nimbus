@@ -9,6 +9,9 @@ internal sealed class Bootstrapper(Settings settings, JsonStore<AppState> state,
 {
     private const string LogIdent = "Bootstrapper";
 
+    /// <summary>The channel this launch really uses: the picked one, or LIVE when Roblox doesn't offer it.</summary>
+    public string Channel { get; private set; } = ReleaseChannel.Parse(settings.Channel) ?? ReleaseChannel.Live;
+
     /// <summary>Makes sure the right Roblox version is installed and returns its folder.</summary>
     public async Task<string> EnsureRobloxAsync(IProgress<DeployProgress> progress, CancellationToken ct)
     {
@@ -31,7 +34,7 @@ internal sealed class Bootstrapper(Settings settings, JsonStore<AppState> state,
             progress.Report(new DeployProgress(Loc.T("Deploy.Checking"), null));
             try
             {
-                var latest = await deployment.GetLatestVersionAsync(ct);
+                (var latest, Channel) = await deployment.GetLatestOrLiveAsync(Channel, ct);
                 target = latest.ClientVersionUpload.ToLowerInvariant();
                 versionNumber = latest.Version;
             }

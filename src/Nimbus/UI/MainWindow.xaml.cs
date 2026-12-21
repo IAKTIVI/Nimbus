@@ -16,6 +16,7 @@ public partial class MainWindow : Window
 
     private readonly Dictionary<string, UserControl> _pages = [];
     private readonly DispatcherTimer _popupCloser = new() { Interval = TimeSpan.FromMilliseconds(200) };
+    private string? _checkedChannel;
     private DateTime _lastRobloxCheck = DateTime.MinValue;
     private bool _switchingPage;
     private bool _robloxUpdateWaiting;
@@ -168,8 +169,9 @@ public partial class MainWindow : Window
             ? "Roblox - " + Loc.T("LaunchPage.NotInstalled")
             : "Roblox " + (state.InstalledVersionNumber ?? installed);
 
-        if (DateTime.UtcNow - _lastRobloxCheck < TimeSpan.FromMinutes(2))
+        if (DateTime.UtcNow - _lastRobloxCheck < TimeSpan.FromMinutes(2) && _checkedChannel == App.Settings.Channel)
             return;
+        _checkedChannel = App.Settings.Channel;
         _lastRobloxCheck = DateTime.UtcNow;
 
         if (RobloxDeployment.IsValidVersionHash(App.Settings.PinnedVersion))
@@ -183,7 +185,7 @@ public partial class MainWindow : Window
         SetPlayStatus(Loc.T("LaunchPage.Checking"), "TextTertiaryBrush");
         try
         {
-            var latest = await deployment.GetLatestVersionAsync(CancellationToken.None);
+            var (latest, _) = await deployment.GetLatestOrLiveAsync(App.Settings.Channel, CancellationToken.None);
             _latestRoblox = latest.ClientVersionUpload;
             _robloxUpdateWaiting = installed is null || !string.Equals(installed, latest.ClientVersionUpload, StringComparison.OrdinalIgnoreCase);
             if (installed is null)

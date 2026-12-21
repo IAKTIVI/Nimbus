@@ -26,7 +26,7 @@ public class DeploymentIntegrationTests
     {
         var deployment = new RobloxDeployment(Path.Combine(Root, "Versions"), Path.Combine(Root, "Downloads"), Http.Client);
 
-        var latest = await deployment.GetLatestVersionAsync(CancellationToken.None);
+        var latest = await deployment.GetLatestVersionAsync(Environment.GetEnvironmentVariable("NIMBUS_CHANNEL") ?? ReleaseChannel.Live, CancellationToken.None);
         Assert.True(RobloxDeployment.IsValidVersionHash(latest.ClientVersionUpload));
 
         var reports = new List<DeployProgress>();

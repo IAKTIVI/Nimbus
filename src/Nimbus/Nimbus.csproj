@@ -12,7 +12,7 @@
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <RootNamespace>Nimbus</RootNamespace>
     <AssemblyName>Nimbus</AssemblyName>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Product>Nimbus</Product>
     <Description>A lightweight Roblox launcher</Description>
     <ApplicationIcon>Assets\Nimbus.ico</ApplicationIcon>
@@ -24,10 +24,12 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
-  <!-- dotnet publish -c Release -r win-x64 => one small framework-dependent Nimbus.exe -->
+  <!-- dotnet publish -c Release -r win-x64 => one Nimbus.exe with .NET inside, so it runs on any Windows PC.
+       Not compressed: that would double the memory Nimbus uses. -->
   <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
     <PublishSingleFile>true</PublishSingleFile>
-    <SelfContained>false</SelfContained>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <DebugType>none</DebugType>
   </PropertyGroup>
 

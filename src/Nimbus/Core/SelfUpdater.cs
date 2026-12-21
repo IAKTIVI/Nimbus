@@ -16,7 +16,7 @@ internal static class SelfUpdater
     /// <summary>A launch shouldn't wait long on GitHub; if it's slow, update next time.</summary>
     private static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(4);
 
-    /// <summary>Anything smaller can't be a real Nimbus build (it's ~600 KB).</summary>
+    /// <summary>Anything smaller can't be a real Nimbus build.</summary>
     private const long MinimumExeSize = 100 * 1024;
 
     /// <summary>

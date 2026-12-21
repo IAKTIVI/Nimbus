@@ -43,7 +43,13 @@ internal sealed partial class RobloxDeployment(string versionsRoot, string downl
 
         """;
 
+    /// <summary>Where test channel builds are published; LIVE builds sit in the root.</summary>
+    private const string ChannelFolder = "channel/common/";
+
     private int _mirror;
+
+    /// <summary>The CDN folder the current version was found in, set by <see cref="GetManifestAsync"/>.</summary>
+    private volatile string _folder = "";
 
     public static RobloxDeployment CreateDefault() => new(Paths.Versions, Paths.Downloads, Http.Client);
 
@@ -65,19 +71,27 @@ internal sealed partial class RobloxDeployment(string versionsRoot, string downl
         return File.Exists(Path.Combine(dir, PlayerExe)) && File.Exists(Path.Combine(dir, InstalledMarker));
     }
 
-    public async Task<ClientVersionInfo> GetLatestVersionAsync(CancellationToken ct)
+    /// <summary>The newest version on a release channel (empty = LIVE).</summary>
+    /// <exception cref="ChannelUnavailableException">Roblox doesn't give this channel to everyone, or it doesn't exist.</exception>
+    public async Task<ClientVersionInfo> GetLatestVersionAsync(string channel, CancellationToken ct)
     {
         Exception? last = null;
-        foreach (string url in VersionEndpoints)
+        foreach (string endpoint in VersionEndpoints)
         {
+            string url = channel.Length == 0 ? endpoint : $"{endpoint}/channel/{channel}";
             try
             {
                 var info = await http.GetFromJsonAsync(url, NimbusJson.Default.ClientVersionInfo, ct);
                 if (info is null || !IsValidVersionHash(info.ClientVersionUpload))
                     throw new InvalidDataException($"Unexpected version response from {url}");
 
-                Logger.Info(LogIdent, $"Latest Roblox is {info.Version} ({info.ClientVersionUpload})");
+                Logger.Info(LogIdent, $"Latest Roblox on {ReleaseChannel.Display(channel)} is {info.Version} ({info.ClientVersionUpload})");
                 return info;
+            }
+            catch (HttpRequestException ex) when (channel.Length > 0 &&
+                ex.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.NotFound or HttpStatusCode.BadRequest)
+            {
+                throw new ChannelUnavailableException(channel);
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
@@ -89,11 +103,39 @@ internal sealed partial class RobloxDeployment(string versionsRoot, string downl
         throw new HttpRequestException(Loc.T("Deploy.Offline"), last);
     }
 
+    /// <summary>Like <see cref="GetLatestVersionAsync"/>, but Roblox removes and locks test channels all the time, so LIVE is the way out.</summary>
+    public async Task<(ClientVersionInfo Latest, string Channel)> GetLatestOrLiveAsync(string? channel, CancellationToken ct)
+    {
+        string wanted = ReleaseChannel.Parse(channel) ?? ReleaseChannel.Live;
+        try
+        {
+            return (await GetLatestVersionAsync(wanted, ct), wanted);
+        }
+        catch (ChannelUnavailableException ex)
+        {
+            Logger.Warn(LogIdent, $"{ex.Message}, using LIVE");
+            return (await GetLatestVersionAsync(ReleaseChannel.Live, ct), ReleaseChannel.Live);
+        }
+    }
+
     public async Task<IReadOnlyList<Package>> GetManifestAsync(string versionHash, CancellationToken ct)
     {
         EnsureValid(versionHash);
-        using var response = await GetFromCdnAsync($"{versionHash}-rbxPkgManifest.txt", ct);
-        return PackageManifest.Parse(await response.Content.ReadAsStringAsync(ct));
+        string file = $"{versionHash}-rbxPkgManifest.txt";
+        HttpResponseMessage response;
+        try
+        {
+            _folder = "";
+            response = await GetFromCdnAsync(file, ct);
+        }
+        catch (FileNotFoundException)
+        {
+            response = await GetFromCdnAsync(ChannelFolder + file, ct);
+            _folder = ChannelFolder;
+        }
+
+        using (response)
+            return PackageManifest.Parse(await response.Content.ReadAsStringAsync(ct));
     }
 
     /// <summary>Downloads, verifies and extracts every package of a version. Returns the version folder.</summary>
@@ -227,7 +269,7 @@ internal sealed partial class RobloxDeployment(string versionsRoot, string downl
             long received = 0;
             try
             {
-                await DownloadOnceAsync($"{versionHash}-{package.Name}", cached, package.Signature, read =>
+                await DownloadOnceAsync($"{_folder}{versionHash}-{package.Name}", cached, package.Signature, read =>
                 {
                     received += read;
                     onBytes(read);

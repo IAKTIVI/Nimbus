@@ -75,6 +75,9 @@ public partial class LaunchWindow : Window
                 App.StateStore.Save();
             }
 
+            // First, because auto-update and some options wait until no Roblox is open.
+            await ReleaseChannel.CloseHiddenRobloxAsync(Paths.Base, _cts.Token);
+
             // Auto-update: install a newer Nimbus first, then let the new copy do this launch.
             if (!_updateChecked && SelfUpdater.ShouldCheck(App.Settings))
             {
@@ -95,12 +98,16 @@ public partial class LaunchWindow : Window
             var bootstrapper = new Bootstrapper(App.Settings, App.StateStore, RobloxDeployment.CreateDefault());
             string versionDir = await bootstrapper.EnsureRobloxAsync(progress, _cts.Token);
 
+            // Now also a Nimbus one that's still on another version or channel.
+            await ReleaseChannel.CloseHiddenRobloxAsync(versionDir, _cts.Token);
+
             StatusText.Text = Loc.T("Card.StartingRoblox");
             Progress.IsIndeterminate = true;
 
             Mutex? multiInstance = App.Settings.MultiInstance ? RobloxLauncher.ClaimMultiInstance() : null;
             var launchedUtc = DateTime.UtcNow;
-            using var roblox = RobloxLauncher.Start(versionDir, _request);
+            ReleaseChannel.Use(bootstrapper.Channel);
+            using var roblox = RobloxLauncher.Start(versionDir, _request, bootstrapper.Channel);
             RobloxLauncher.ApplyPriority(roblox, App.Settings.Performance.Priority);
 
             // Fast launch: get out of the way the moment Roblox is running.

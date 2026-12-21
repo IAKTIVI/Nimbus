@@ -60,6 +60,16 @@
         <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Launch.RobloxVersion}" />
         <Border Style="{StaticResource GlassPanel}">
             <StackPanel>
+                <c:SettingRow Title="{l:T Launch.Channel}" IsStacked="True" Description="{l:T Launch.ChannelDesc}">
+                    <ListBox x:Name="ChannelPicker" Style="{StaticResource Segmented}" HorizontalAlignment="Left" SelectionChanged="Channel_Changed">
+                        <ListBoxItem Content="LIVE" />
+                        <ListBoxItem Content="{l:T Launch.OtherChannel}" />
+                    </ListBox>
+                </c:SettingRow>
+                <c:SettingRow x:Name="ChannelNameRow" Title="{l:T Launch.ChannelName}" Visibility="Collapsed">
+                    <TextBox x:Name="ChannelBox" Width="230" MaxLength="100" TextChanged="ChannelName_TextChanged" />
+                </c:SettingRow>
+                <Border Style="{StaticResource RowSeparator}" />
                 <c:SettingRow Title="{l:T Launch.StayOnOneVersion}"
                               Description="{l:T Launch.StayOnOneVersionDesc}">
                     <CheckBox x:Name="PinToggle" Style="{StaticResource Switch}" Click="Pin_Click" />

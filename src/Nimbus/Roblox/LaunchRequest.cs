@@ -58,12 +58,15 @@ internal sealed partial record LaunchRequest(LaunchKind Kind, string? Link = nul
     /// <summary>What RobloxPlayerBeta.exe receives: the link itself, or --app to open the home screen.</summary>
     public string RobloxArgument => Kind == LaunchKind.Link ? Link! : "--app";
 
+    /// <summary><see cref="RobloxArgument"/> with the picked release channel put into website links (blank for LIVE).</summary>
+    public string ArgumentFor(string channel) => ChannelRegex().Replace(RobloxArgument, $"+channel:{channel}");
+
     /// <summary>The command line that starts this same launch again (used to hand over to an updated Nimbus).</summary>
     public string ToArguments() => Kind == LaunchKind.Link ? $"\"{Link}\"" : "-player";
 
     /// <summary>
     /// Website links carry a "+channel:xyz" part that would make Roblox try to switch release channels.
-    /// Nimbus always runs the version it installed, so the channel is blanked.
+    /// Nimbus decides the channel itself (see <see cref="ArgumentFor"/>), so the website's is blanked.
     /// </summary>
     internal static string StripChannel(string link) => ChannelRegex().Replace(link, "+channel:");
 
