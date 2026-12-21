@@ -1,0 +1,14 @@
+<UserControl x:Class="Nimbus.UI.Pages.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Nimbus.UI"
+             xmlns:p="clr-namespace:Nimbus.UI.Pages">
+    <StackPanel>
+        <p:AppearancePage x:Name="Appearance" />
+        <p:LaunchPage x:Name="Launch" />
+        <Expander x:Name="CleanupFold" Style="{StaticResource Fold}" Header="{l:T Performance.CleanUp}" Margin="0,14,0,0" Expanded="Cleanup_Expanded">
+            <p:CleanupPage x:Name="Cleanup" />
+        </Expander>
+        <p:AboutPage x:Name="About" />
+    </StackPanel>
+</UserControl>

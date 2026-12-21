@@ -16,6 +16,9 @@ public sealed class PlaytimeEntry
     public int Sessions { get; set; }
 
     public DateTimeOffset LastPlayed { get; set; }
+
+    /// <summary>Seconds played on each recent local day ("2026-12-21"), for the week on Home.</summary>
+    public Dictionary<string, long> Days { get; set; } = [];
 }
 
 /// <summary>
@@ -45,6 +48,52 @@ internal static class Playtime
         if (fresh)
             ImportHistory(store.Value, GameHistory.Load()); // a head start from the games already in History
         return store;
+    }
+
+    /// <summary>Days older than this are dropped from the per-day numbers (the totals stay).</summary>
+    private const int DaysKept = 14;
+
+    private static string DayKey(DateTime day) => day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Seconds played on each of the last days, today last.</summary>
+    public static long[] PerDay(IEnumerable<HistoryEntry> history, DateTime today, int days) => PerDay(Open().Value, history, today, days);
+
+    /// <summary>
+    /// Days were not counted before 1.2.0; History fills those in, so the larger of the two is right
+    /// (History only keeps the last 50 sessions, and can be cleared or off).
+    /// </summary>
+    internal static long[] PerDay(Dictionary<string, PlaytimeEntry> totals, IEnumerable<HistoryEntry> history, DateTime today, int days)
+    {
+        var fromHistory = new Dictionary<string, long>();
+        if (totals.Count > 0)
+        {
+            foreach (var h in history)
+            {
+                if (h.LeftAt is { } left && Counts(left - h.JoinedAt))
+                    AddDays(fromHistory, h.JoinedAt, left);
+            }
+        }
+
+        return Enumerable.Range(0, days)
+            .Select(i => DayKey(today.Date.AddDays(i - days + 1)))
+            .Select(day => Math.Max(totals.Values.Sum(e => e.Days.GetValueOrDefault(day)), fromHistory.GetValueOrDefault(day)))
+            .ToArray();
+    }
+
+    private static bool Counts(TimeSpan length) => length >= MinimumSession && length <= MaximumSession;
+
+    /// <summary>Splits a session at local midnight.</summary>
+    private static void AddDays(Dictionary<string, long> days, DateTimeOffset joined, DateTimeOffset left)
+    {
+        DateTime start = joined.LocalDateTime, end = left.LocalDateTime;
+        while (start < end)
+        {
+            var midnight = start.Date.AddDays(1);
+            var stop = midnight < end ? midnight : end;
+            string day = DayKey(start);
+            days[day] = days.GetValueOrDefault(day) + (long)(stop - start).TotalSeconds;
+            start = stop;
+        }
     }
 
     /// <summary>Most played first.</summary>
@@ -114,6 +163,8 @@ internal static class Playtime
 
             whole.Seconds += entry.Seconds;
             whole.Sessions += entry.Sessions;
+            foreach (var (day, seconds) in entry.Days)
+                whole.Days[day] = whole.Days.GetValueOrDefault(day) + seconds;
             if (entry.LastPlayed > whole.LastPlayed)
                 whole.LastPlayed = entry.LastPlayed;
             whole.PlaceId = game.RootPlaceId > 0 ? game.RootPlaceId : whole.PlaceId == 0 ? entry.PlaceId : whole.PlaceId;
@@ -167,7 +218,7 @@ internal static class Playtime
         DateTimeOffset joined, DateTimeOffset left)
     {
         var length = left - joined;
-        if (length < MinimumSession || length > MaximumSession)
+        if (!Counts(length))
             return false;
 
         if (!totals.TryGetValue(key, out var entry))
@@ -175,6 +226,10 @@ internal static class Playtime
 
         entry.Seconds += (long)length.TotalSeconds;
         entry.Sessions++;
+        AddDays(entry.Days, joined, left);
+        string oldest = DayKey(left.LocalDateTime.AddDays(-DaysKept));
+        foreach (string day in entry.Days.Keys.Where(d => string.CompareOrdinal(d, oldest) < 0).ToList())
+            entry.Days.Remove(day);
         if (left >= entry.LastPlayed)
         {
             entry.LastPlayed = left;

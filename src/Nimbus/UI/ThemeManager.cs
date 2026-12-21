@@ -54,6 +54,7 @@ internal static class ThemeManager
         colors["AccentColor"] = accent;
         colors["AccentBrush"] = Frozen(new SolidColorBrush(accent));
         colors["AccentSoftBrush"] = Frozen(new SolidColorBrush(WithAlpha(accent, 0.16)));
+        colors["AccentTabBrush"] = Frozen(new SolidColorBrush(WithAlpha(accent, 0.30)));
         colors["AccentGlowColor"] = accent;
 
         // Lumen's ambient glow: two soft radial gradients, no blur effects.

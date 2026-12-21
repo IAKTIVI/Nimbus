@@ -11,6 +11,14 @@ public partial class WidgetsPage : UserControl, IPage
     private WidgetSettings _widgets = new();
     private bool _waitingForKey;
 
+    /// <summary>A widget was switched on or off.</summary>
+    public event Action? Changed;
+
+    /// <summary>The menu key or the look of the menu changed.</summary>
+    public event Action? MenuChanged;
+
+    internal WidgetSettings Current => _widgets;
+
     public WidgetsPage()
     {
         InitializeComponent();
@@ -45,6 +53,7 @@ public partial class WidgetsPage : UserControl, IPage
         if (toggle.IsChecked == true)
             _widgets.Shown.Add(kind);
         WidgetStore.Save(_widgets);
+        Changed?.Invoke();
     }
 
     private void MenuLook_Click(object sender, RoutedEventArgs e)
@@ -52,11 +61,13 @@ public partial class WidgetsPage : UserControl, IPage
         _widgets.DimGame = DimToggle.IsChecked == true;
         _widgets.Snow = SnowToggle.IsChecked == true;
         WidgetStore.Save(_widgets);
+        MenuChanged?.Invoke();
     }
 
     private void ResetWidgets_Click(object sender, RoutedEventArgs e)
     {
         UI.CardPlacement.Reset();
+        Changed?.Invoke();
     }
 
     /// <summary>Click, then press the key you want. Esc keeps the old one.</summary>
@@ -81,6 +92,7 @@ public partial class WidgetsPage : UserControl, IPage
             {
                 _widgets.MenuKey = vk;
                 WidgetStore.Save(_widgets);
+                MenuChanged?.Invoke();
             }
         }
         MenuKeyButton.Content = WidgetStore.KeyName(_widgets.MenuKey);

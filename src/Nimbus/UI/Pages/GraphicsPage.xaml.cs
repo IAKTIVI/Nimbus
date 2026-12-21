@@ -1,14 +1,20 @@
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Nimbus.Core;
+using Nimbus.Performance;
 using Nimbus.Roblox;
 
 namespace Nimbus.UI.Pages;
 
-public partial class EnginePage : UserControl, IPage
+/// <summary>How Roblox looks and runs.</summary>
+public partial class GraphicsPage : UserControl, IPage, IPreviewPage
 {
+    private const string LogIdent = "GraphicsPage";
+
     // Picker index -> setting value (index 0 is always "Automatic")
     private static readonly int?[] MsaaValues = [null, 1, 2, 4];
     private static readonly int?[] TextureValues = [null, 0, 1, 2, 3];
@@ -16,8 +22,9 @@ public partial class EnginePage : UserControl, IPage
 
     private readonly DispatcherTimer _saveFlags = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private bool _loading;
+    private string? _picture;
 
-    public EnginePage()
+    public GraphicsPage()
     {
         InitializeComponent();
         AllowlistText.Text = string.Join(Environment.NewLine, FastFlags.Allowlist.Order(StringComparer.Ordinal));
@@ -26,8 +33,12 @@ public partial class EnginePage : UserControl, IPage
             _saveFlags.Stop();
             App.SaveSettings();
         };
+        ProfilePicker.Picked += OnShown;
+        OwnProfiles.Changed += OnShown;
         OnShown();
     }
+
+    private static PerformanceSettings Performance => App.Settings.Performance;
 
     public void OnShown()
     {
@@ -48,10 +59,19 @@ public partial class EnginePage : UserControl, IPage
         FullscreenToggle.IsChecked = e.ExclusiveFullscreen;
         FullResolutionToggle.IsChecked = e.FullResolution;
 
-        FlagsBox.Text = App.Settings.CustomFlags;
+        PriorityPicker.SelectedIndex = (int)Performance.Priority;
+        FpsPicker.SelectedIndex = Performance.FramerateCap is { } cap ? Array.IndexOf(FramerateCap.Choices, cap) + 1 : 0;
+        GpuToggle.IsChecked = Performance.HighPerformanceGpu;
+        FsoToggle.IsChecked = Performance.DisableFullscreenOptimizations;
+
+        if (FlagsBox.Text != App.Settings.CustomFlags)
+            FlagsBox.Text = App.Settings.CustomFlags;
 
         _loading = false;
+        RefreshFpsDescription();
+        OwnProfiles.OnShown();
         RefreshProfile();
+        RefreshPreview();
         ValidateFlags();
     }
 
@@ -72,6 +92,7 @@ public partial class EnginePage : UserControl, IPage
     {
         App.Settings.Mods.RemoveWaterTexture = WaterToggle.IsChecked == true;
         App.SaveSettings();
+        RefreshPreview();
     }
 
     private void SaveEngine()
@@ -90,11 +111,54 @@ public partial class EnginePage : UserControl, IPage
             ExclusiveFullscreen = FullscreenToggle.IsChecked == true,
             FullResolution = FullResolutionToggle.IsChecked == true,
         };
+        Performance.Priority = (RobloxPriority)Math.Max(0, PriorityPicker.SelectedIndex);
+        Performance.FramerateCap = FpsPicker.SelectedIndex > 0 ? FramerateCap.Choices[FpsPicker.SelectedIndex - 1] : null;
+        Performance.HighPerformanceGpu = GpuToggle.IsChecked == true;
+        Performance.DisableFullscreenOptimizations = FsoToggle.IsChecked == true;
         App.SaveSettings();
+        OwnProfiles.OnShown();
         RefreshProfile();
+        RefreshPreview();
     }
 
-    private void RefreshProfile() => ProfileName.Text = Profiles.Current(App.Settings)?.Name ?? Loc.T("Engine.CustomProfile");
+    private void RefreshPreview()
+    {
+        PreviewNote.Text = App.Settings.Engine.QualityLevel is null ? Loc.T("Graphics.PreviewAuto") : Loc.T("Graphics.PreviewNote");
+        string name = PreviewPicture.NameFor(App.Settings.Engine, App.Settings.Mods.RemoveWaterTexture);
+        if (name == _picture)
+            return;
+
+        _picture = name;
+        PreviewBack.Background = PreviewFront.Background;
+        PreviewFront.Background = new ImageBrush(PreviewPicture.Load(name)) { Stretch = Stretch.UniformToFill };
+        if (PreviewBack.Background is not null)
+            PreviewFront.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)));
+    }
+
+    bool IPreviewPage.HoldPreview(double offset, double viewport) =>
+        HeldPreview.Hold(Preview, Rows, VisualRows.ActualHeight - 90, offset, viewport);
+
+    private void RefreshFpsDescription()
+    {
+        string text = Loc.T("Performance.FpsInfo");
+        try
+        {
+            if (FramerateCap.Read(FramerateCap.DefaultFile) is { } current)
+                text += " " + (current > 0 ? Loc.T("Performance.FpsNow", current) : Loc.T("Performance.FpsNoLimit"));
+        }
+        catch (IOException ex)
+        {
+            Logger.Warn(LogIdent, ex.Message);
+        }
+
+        FpsRow.Description = text;
+    }
+
+    private void RefreshProfile()
+    {
+        ProfilePicker.Refresh();
+        ProfileRow.Description = Controls.ProfilePicker.Describe();
+    }
 
     private void FlagsBox_TextChanged(object sender, TextChangedEventArgs e)
     {
@@ -128,8 +192,6 @@ public partial class EnginePage : UserControl, IPage
         JsonException { LineNumber: { } line } => Loc.T("Engine.CheckLine", line + 1),
         _ => ex.Message,
     };
-
-    private void ChangeProfile_Click(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as MainWindow)?.Navigate("Profiles");
 
     private void Allowlist_Click(object sender, RoutedEventArgs e)
     {

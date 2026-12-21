@@ -6,14 +6,11 @@ using Nimbus.UI.Controls;
 
 namespace Nimbus.UI.Pages;
 
+/// <summary>The user's own saved profiles; part of the Graphics page.</summary>
 public partial class ProfilesPage : UserControl, IPage
 {
-    private static readonly Dictionary<string, string> PresetDescriptions = new()
-    {
-        [Profiles.Potato.Name] = Loc.T("Profiles.PotatoDesc"),
-        [Profiles.Balanced.Name] = Loc.T("Profiles.BalancedDesc"),
-        [Profiles.Quality.Name] = Loc.T("Profiles.QualityDesc"),
-    };
+    /// <summary>A profile was put to use, so the options changed.</summary>
+    public event Action? Changed;
 
     /// <summary>The custom profile currently being renamed, if any.</summary>
     private string? _renaming;
@@ -32,56 +29,7 @@ public partial class ProfilesPage : UserControl, IPage
 
     private void Rebuild()
     {
-        var current = Profiles.Current(App.Settings);
-        BuildPresets(current);
-        BuildCustomList(current);
-    }
-
-    private void BuildPresets(Profile? current)
-    {
-        PresetGrid.Children.Clear();
-        for (int i = 0; i < Profiles.BuiltIn.Count; i++)
-        {
-            var profile = Profiles.BuiltIn[i];
-            bool active = current == profile;
-
-            var card = new Border
-            {
-                Style = (Style)FindResource("GlassPanel"),
-                Padding = new Thickness(18, 16, 18, 16),
-                Margin = new Thickness(i == 0 ? 0 : 6, 0, i == Profiles.BuiltIn.Count - 1 ? 0 : 6, 0),
-            };
-            if (active)
-                card.SetResourceReference(Border.BorderBrushProperty, "AccentBrush");
-
-            var stack = new DockPanel { LastChildFill = false };
-
-            var title = new TextBlock { Text = profile.Name, FontSize = 16, FontWeight = FontWeights.SemiBold };
-            DockPanel.SetDock(title, Dock.Top);
-            stack.Children.Add(title);
-
-            var description = new TextBlock
-            {
-                Text = PresetDescriptions[profile.Name],
-                Style = (Style)FindResource("CaptionText"),
-                Margin = new Thickness(0, 6, 0, 0),
-                MinHeight = 64,
-                LineHeight = 17,
-            };
-            DockPanel.SetDock(description, Dock.Top);
-            stack.Children.Add(description);
-
-            var button = active
-                ? new Button { Content = Loc.T("Profiles.InUse"), IsEnabled = false, Margin = new Thickness(0, 14, 0, 0) }
-                : new Button { Content = Loc.T("Profiles.Use"), Style = (Style)FindResource("PrimaryButton"), Margin = new Thickness(0, 14, 0, 0) };
-            button.HorizontalAlignment = HorizontalAlignment.Left;
-            button.Click += (_, _) => Use(profile);
-            DockPanel.SetDock(button, Dock.Bottom);
-            stack.Children.Add(button);
-
-            card.Child = stack;
-            PresetGrid.Children.Add(card);
-        }
+        BuildCustomList(Profiles.Current(App.Settings));
     }
 
     private void BuildCustomList(Profile? current)
@@ -204,6 +152,7 @@ public partial class ProfilesPage : UserControl, IPage
         Profiles.Apply(App.Settings, profile);
         App.SaveSettings();
         Rebuild();
+        Changed?.Invoke();
     }
 
     private void Save_Click(object sender, RoutedEventArgs e) => SaveNew();

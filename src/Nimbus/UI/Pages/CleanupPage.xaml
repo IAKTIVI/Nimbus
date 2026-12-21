@@ -1,0 +1,15 @@
+<UserControl x:Class="Nimbus.UI.Pages.CleanupPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Nimbus.UI"
+             xmlns:c="clr-namespace:Nimbus.UI.Controls">
+    <StackPanel>
+        <StackPanel x:Name="CleanupList" />
+        <TextBlock x:Name="CleanStatus" Style="{StaticResource CaptionText}" Margin="18,2,18,12" Visibility="Collapsed" />
+        <Border Style="{StaticResource RowSeparator}" />
+        <c:SettingRow Title="{l:T Performance.CleanOnEveryLaunch}"
+                      Description="{l:T Performance.CleanOnEveryLaunchDesc}">
+            <CheckBox x:Name="CleanOnLaunchToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
+        </c:SettingRow>
+    </StackPanel>
+</UserControl>

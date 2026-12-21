@@ -11,6 +11,9 @@ public partial class IntegrationsPage : UserControl, IPage
 {
     private bool _loading;
 
+    /// <summary>A switch on this page changed.</summary>
+    public event Action? Changed;
+
     public IntegrationsPage()
     {
         InitializeComponent();
@@ -70,6 +73,7 @@ public partial class IntegrationsPage : UserControl, IPage
         bool valid = id.Length is >= 17 and <= 20 && id.All(char.IsAsciiDigit);
 
         AppIdRow.IsEnabled = Options.DiscordStatus;
+        DiscordRow.Description = Loc.T("Integrations.ShowWhatYouReDesc") + (Options.DiscordStatus && !valid ? " " + Loc.T("InGame.DiscordNeedsSetup") : "");
         AppIdStatus.Text = id.Length == 0 ? Loc.T("Integrations.IdNeeded") : valid ? Loc.T("Integrations.IdGood") : Loc.T("Integrations.IdBad");
         AppIdStatus.SetResourceReference(TextBlock.ForegroundProperty, id.Length == 0 ? "TextTertiaryBrush" : valid ? "SuccessBrush" : "DangerBrush");
     }
@@ -84,6 +88,7 @@ public partial class IntegrationsPage : UserControl, IPage
         Options.AutoRejoin = RejoinToggle.IsChecked == true;
         App.SaveSettings();
         Refresh();
+        Changed?.Invoke();
     }
 
     private void AppId_TextChanged(object sender, TextChangedEventArgs e)

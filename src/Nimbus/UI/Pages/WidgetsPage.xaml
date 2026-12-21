@@ -5,23 +5,6 @@
              xmlns:c="clr-namespace:Nimbus.UI.Controls">
     <StackPanel>
 
-        <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Widgets.MenuSection}" />
-        <Border Style="{StaticResource GlassPanel}">
-            <StackPanel>
-                <c:SettingRow Title="{l:T Widgets.MenuKey}" Description="{l:T Widgets.MenuKeyDesc}">
-                    <Button x:Name="MenuKeyButton" MinWidth="110" Click="MenuKey_Click" PreviewKeyDown="MenuKey_PreviewKeyDown" LostFocus="MenuKey_LostFocus" />
-                </c:SettingRow>
-                <Border Style="{StaticResource RowSeparator}" />
-                <c:SettingRow Title="{l:T Widgets.DimGame}" Description="{l:T Widgets.DimGameDesc}">
-                    <CheckBox x:Name="DimToggle" Style="{StaticResource Switch}" Click="MenuLook_Click" />
-                </c:SettingRow>
-                <Border Style="{StaticResource RowSeparator}" />
-                <c:SettingRow Title="{l:T Widgets.Snow}" Description="{l:T Widgets.SnowDesc}">
-                    <CheckBox x:Name="SnowToggle" Style="{StaticResource Switch}" Click="MenuLook_Click" />
-                </c:SettingRow>
-            </StackPanel>
-        </Border>
-
         <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Widgets.CardSection}" />
         <Border Style="{StaticResource GlassPanel}">
             <StackPanel>
@@ -42,5 +25,23 @@
                 <StackPanel x:Name="WidgetRows" />
             </StackPanel>
         </Border>
+
+        <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Widgets.MenuSection}" />
+        <Border Style="{StaticResource GlassPanel}">
+            <StackPanel>
+                <c:SettingRow Title="{l:T Widgets.MenuKey}" Description="{l:T Widgets.MenuKeyDesc}">
+                    <Button x:Name="MenuKeyButton" MinWidth="110" Click="MenuKey_Click" PreviewKeyDown="MenuKey_PreviewKeyDown" LostFocus="MenuKey_LostFocus" />
+                </c:SettingRow>
+                <Border Style="{StaticResource RowSeparator}" />
+                <c:SettingRow Title="{l:T Widgets.DimGame}" Description="{l:T Widgets.DimGameDesc}">
+                    <CheckBox x:Name="DimToggle" Style="{StaticResource Switch}" Click="MenuLook_Click" />
+                </c:SettingRow>
+                <Border Style="{StaticResource RowSeparator}" />
+                <c:SettingRow Title="{l:T Widgets.Snow}" Description="{l:T Widgets.SnowDesc}">
+                    <CheckBox x:Name="SnowToggle" Style="{StaticResource Switch}" Click="MenuLook_Click" />
+                </c:SettingRow>
+            </StackPanel>
+        </Border>
+
     </StackPanel>
 </UserControl>

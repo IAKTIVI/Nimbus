@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Nimbus.Core;
@@ -14,11 +15,10 @@ public partial class MainWindow : Window
 {
     private const string LogIdent = "MainWindow";
 
-    private readonly Dictionary<string, UserControl> _pages = [];
+    private readonly Dictionary<ListBoxItem, UserControl> _pages = [];
     private readonly DispatcherTimer _popupCloser = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private string? _checkedChannel;
     private DateTime _lastRobloxCheck = DateTime.MinValue;
-    private bool _switchingPage;
     private bool _robloxUpdateWaiting;
     private string? _latestRoblox; // newest version hash from the last check, null if unknown or pinned
 
@@ -32,17 +32,16 @@ public partial class MainWindow : Window
         Closed += (_, _) => App.SaveSettings(); // flush anything still waiting on a debounce
         _popupCloser.Tick += (_, _) => ClosePopupIfLeft();
         PlayPopup.CustomPopupPlacementCallback = CenterUnderPlay;
-        NavLeft.SelectedIndex = 0;
-    }
-
-    /// <summary>Switches to a page by its tag, e.g. "Profiles".</summary>
-    public void Navigate(string key)
-    {
-        foreach (var list in new[] { NavLeft, NavRight })
+        // Popups don't follow their window, so the results close when it moves or loses focus.
+        Deactivated += (_, _) => SearchPopup.IsOpen = false;
+        LocationChanged += (_, _) => SearchPopup.IsOpen = false;
+        SizeChanged += (_, _) => SearchPopup.IsOpen = false;
+        PreviewKeyDown += (_, e) =>
         {
-            if (list.Items.OfType<ListBoxItem>().FirstOrDefault(item => (string)item.Tag == key) is { } item)
-                list.SelectedItem = item;
-        }
+            if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+                SearchBox.Focus();
+        };
+        Nav.SelectedIndex = 0;
     }
 
     public void BringToFront()
@@ -55,48 +54,95 @@ public partial class MainWindow : Window
         Topmost = false;
     }
 
+    // ---------- Pages ----------
+
     private void Nav_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_switchingPage || sender is not ListBox { SelectedItem: ListBoxItem { Tag: string key } } list)
+        if (Nav.SelectedItem is not ListBoxItem tab)
             return;
 
-        // The icons are split in two lists around Play; only one may look selected.
-        _switchingPage = true;
-        (list == NavLeft ? NavRight : NavLeft).SelectedIndex = -1;
-        _switchingPage = false;
-
-        if (!_pages.TryGetValue(key, out var page))
-        {
-            page = key switch
-            {
-                "Launch" => new LaunchPage(),
-                "Engine" => new EnginePage(),
-                "Mods" => new ModsPage(),
-                "Performance" => new PerformancePage(),
-                "Integrations" => new IntegrationsPage(),
-                "Widgets" => new WidgetsPage(),
-                "History" => new HistoryPage(),
-                "Profiles" => new ProfilesPage(),
-                "Appearance" => new AppearancePage(),
-                "About" => new AboutPage(),
-                _ => throw new ArgumentOutOfRangeException(nameof(key), key, null),
-            };
-            _pages[key] = page;
-        }
-        else if (page is IPage shown)
-        {
+        bool known = _pages.ContainsKey(tab);
+        var page = Page(tab);
+        if (known && page is IPage shown)
             shown.OnShown();
-        }
 
-        PageTitle.Text = Loc.T("Main." + key);
         PageHost.Content = page;
         PageScroller.ScrollToTop();
+    }
+
+    /// <summary>The page behind a tab, made the first time it's needed.</summary>
+    private UserControl Page(ListBoxItem tab)
+    {
+        if (!_pages.TryGetValue(tab, out var page))
+        {
+            _pages[tab] = page = tab == HomeTab ? new HomePage()
+                : tab == GraphicsTab ? new GraphicsPage()
+                : tab == ModsTab ? new ModsPage()
+                : tab == InGameTab ? new InGamePage()
+                : new SettingsPage();
+        }
+        return page;
+    }
+
+    // ---------- Search ----------
+
+    private void Search_TextChanged(object sender, RoutedEventArgs e)
+    {
+        SearchHint.Visibility = SearchBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        SearchHits.Children.Clear();
+        if (string.IsNullOrWhiteSpace(SearchBox.Text))
+        {
+            SearchPopup.IsOpen = false;
+            return;
+        }
+
+        foreach (var hit in FindSettings())
+        {
+            var text = new StackPanel();
+            text.Children.Add(new TextBlock { Text = hit.Title, FontSize = 13.5, TextTrimming = TextTrimming.CharacterEllipsis });
+            text.Children.Add(new TextBlock { Text = (string)hit.Tab.Content, Style = (Style)FindResource("CaptionText") });
+            var button = new Button { Style = (Style)FindResource("SearchHit"), Content = text };
+            System.Windows.Automation.AutomationProperties.SetName(button, hit.Title);
+            button.Click += (_, _) => Open(hit);
+            SearchHits.Children.Add(button);
+        }
+        if (SearchHits.Children.Count == 0)
+            SearchHits.Children.Add(new TextBlock { Text = Loc.T("Main.NothingFound"), Style = (Style)FindResource("CaptionText"), Margin = new Thickness(11, 8, 11, 8) });
+        SearchPopup.IsOpen = true;
+    }
+
+    private List<SettingHit> FindSettings() =>
+        SettingSearch.Find(Nav.Items.OfType<ListBoxItem>().Select(tab => (tab, (DependencyObject)Page(tab))), SearchBox.Text);
+
+    private void Search_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            SearchBox.Clear();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && FindSettings().FirstOrDefault() is { } first)
+        {
+            Open(first);
+            e.Handled = true;
+        }
+    }
+
+    private void Search_LostFocus(object sender, KeyboardFocusChangedEventArgs e) => SearchPopup.IsOpen = false;
+
+    private void Open(SettingHit hit)
+    {
+        SearchBox.Clear();
+        Nav.SelectedItem = hit.Tab;
+        PageScroller.ScrollToTop(); // a row above could end up behind the preview
+        SettingSearch.Reveal(hit.Row);
     }
 
     /// <summary>Once the page is scrolled, its top edge fades out so rows don't run hard into the page title.</summary>
     private void PageScroller_ScrollChanged(object sender, ScrollChangedEventArgs e)
     {
-        PageScroller.OpacityMask = PageScroller.VerticalOffset > 0 ? TopFade : null;
+        bool held = PageHost.Content is IPreviewPage page && page.HoldPreview(PageScroller.VerticalOffset, PageScroller.ViewportHeight);
+        PageScroller.OpacityMask = PageScroller.VerticalOffset > 0 && !held ? TopFade : null;
     }
 
     private static readonly Brush TopFade = CreateTopFade();

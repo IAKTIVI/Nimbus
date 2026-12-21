@@ -196,9 +196,6 @@ public partial class LaunchPage : UserControl
         Update_Click(sender, e); // download it again
     }
 
-    private void Launch_Click(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo(Paths.CurrentExe, "-player") { UseShellExecute = false });
-
     private void Protocol_Click(object sender, RoutedEventArgs e)
     {
         try

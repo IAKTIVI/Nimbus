@@ -1,41 +1,26 @@
-<UserControl x:Class="Nimbus.UI.Pages.EnginePage"
+<UserControl x:Class="Nimbus.UI.Pages.GraphicsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:l="clr-namespace:Nimbus.UI"
+             xmlns:l="clr-namespace:Nimbus.UI"
+             xmlns:p="clr-namespace:Nimbus.UI.Pages"
              xmlns:c="clr-namespace:Nimbus.UI.Controls">
     <StackPanel>
 
-        <Border Style="{StaticResource GlassPanel}" Margin="0,16,0,0">
-            <c:SettingRow Title="{l:T Engine.Profile}" Description="{l:T Engine.ProfileDesc}">
-                <StackPanel Orientation="Horizontal">
-                    <Border Style="{StaticResource AccentPill}" VerticalAlignment="Center" Margin="0,0,12,0">
-                        <TextBlock x:Name="ProfileName" />
-                    </Border>
-                    <Button Content="{l:T Engine.ChangeProfile}" Click="ChangeProfile_Click" />
-                </StackPanel>
-            </c:SettingRow>
-        </Border>
+        <!-- What the settings below do to one real Roblox scene; stays in view while they scroll past -->
+        <Grid x:Name="Preview" Height="300" Margin="0,0,0,12" RenderOptions.BitmapScalingMode="HighQuality"
+              AutomationProperties.Name="{l:T Appearance.Preview}">
+            <Border x:Name="PreviewBack" CornerRadius="18" />
+            <Border x:Name="PreviewFront" CornerRadius="18" />
+            <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12" Padding="10,5" Background="#B315151C" CornerRadius="10">
+                <TextBlock x:Name="PreviewNote" FontSize="11.5" Foreground="#D9F3F3F7" />
+            </Border>
+        </Grid>
 
-        <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Engine.Rendering}" />
-        <Border Style="{StaticResource GlassPanel}">
+        <StackPanel x:Name="Rows">
+        <Border x:Name="VisualRows" Style="{StaticResource GlassPanel}">
             <StackPanel>
-                <c:SettingRow Title="{l:T Engine.GraphicsAPI}" IsStacked="True"
-                              Description="{l:T Engine.GraphicsAPIDesc}">
-                    <ListBox x:Name="ApiPicker" Style="{StaticResource Segmented}" SelectionChanged="Picker_Changed">
-                        <ListBoxItem Content="{l:T Engine.Automatic}" />
-                        <ListBoxItem Content="{l:T Engine.DirectX11}" />
-                        <ListBoxItem Content="{l:T Engine.Vulkan}" />
-                        <ListBoxItem Content="{l:T Engine.OpenGL}" />
-                    </ListBox>
-                </c:SettingRow>
-                <Border Style="{StaticResource RowSeparator}" />
-                <c:SettingRow Title="{l:T Engine.AntiAliasing}" IsStacked="True" Description="{l:T Engine.AntiAliasingDesc}">
-                    <ListBox x:Name="MsaaPicker" Style="{StaticResource Segmented}" SelectionChanged="Picker_Changed">
-                        <ListBoxItem Content="{l:T Engine.Automatic}" />
-                        <ListBoxItem Content="{l:T Engine.Off}" />
-                        <ListBoxItem Content="{l:T Engine.2x}" />
-                        <ListBoxItem Content="{l:T Engine.4x}" />
-                    </ListBox>
+                <c:SettingRow x:Name="ProfileRow" Title="{l:T Engine.Profile}">
+                    <c:ProfilePicker x:Name="ProfilePicker" />
                 </c:SettingRow>
                 <Border Style="{StaticResource RowSeparator}" />
                 <c:SettingRow Title="{l:T Engine.TextureQuality}" IsStacked="True" Description="{l:T Engine.TextureQualityDesc}">
@@ -59,18 +44,55 @@
                         <ListBoxItem Content="{l:T Engine.Highest}" />
                     </ListBox>
                 </c:SettingRow>
-            </StackPanel>
-        </Border>
-
-        <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Engine.Visuals}" />
-        <Border Style="{StaticResource GlassPanel}">
-            <StackPanel>
+                <Border Style="{StaticResource RowSeparator}" />
                 <c:SettingRow Title="{l:T Engine.GraySky}" Description="{l:T Engine.GraySkyDesc}">
                     <CheckBox x:Name="GraySkyToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
                 </c:SettingRow>
                 <Border Style="{StaticResource RowSeparator}" />
                 <c:SettingRow Title="{l:T Engine.HideGrass}" Description="{l:T Engine.HideGrassDesc}">
                     <CheckBox x:Name="HideGrassToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
+                </c:SettingRow>
+                <Border Style="{StaticResource RowSeparator}" />
+                <c:SettingRow Title="{l:T Mods.RemoveWaterTexture}" Description="{l:T Mods.RemoveWaterTextureDesc}">
+                    <CheckBox x:Name="WaterToggle" Style="{StaticResource Switch}" Click="Water_Click" />
+                </c:SettingRow>
+                <Border Style="{StaticResource RowSeparator}" />
+                <c:SettingRow x:Name="FpsRow" Title="{l:T Performance.MaxFPS}" IsStacked="True">
+                    <ListBox x:Name="FpsPicker" Style="{StaticResource Segmented}" SelectionChanged="Picker_Changed">
+                        <ListBoxItem Content="{l:T Performance.RobloxSSetting}" />
+                        <ListBoxItem Content="60" />
+                        <ListBoxItem Content="120" />
+                        <ListBoxItem Content="144" />
+                        <ListBoxItem Content="165" />
+                        <ListBoxItem Content="240" />
+                    </ListBox>
+                </c:SettingRow>
+            </StackPanel>
+        </Border>
+
+        <Expander Style="{StaticResource Fold}" Header="{l:T Profiles.YourProfiles}">
+            <p:ProfilesPage x:Name="OwnProfiles" />
+        </Expander>
+
+        <Expander Style="{StaticResource Fold}" Header="{l:T Graphics.Advanced}">
+            <StackPanel>
+                <c:SettingRow Title="{l:T Engine.GraphicsAPI}" IsStacked="True"
+                              Description="{l:T Engine.GraphicsAPIDesc}">
+                    <ListBox x:Name="ApiPicker" Style="{StaticResource Segmented}" SelectionChanged="Picker_Changed">
+                        <ListBoxItem Content="{l:T Engine.Automatic}" />
+                        <ListBoxItem Content="{l:T Engine.DirectX11}" />
+                        <ListBoxItem Content="{l:T Engine.Vulkan}" />
+                        <ListBoxItem Content="{l:T Engine.OpenGL}" />
+                    </ListBox>
+                </c:SettingRow>
+                <Border Style="{StaticResource RowSeparator}" />
+                <c:SettingRow Title="{l:T Engine.AntiAliasing}" IsStacked="True" Description="{l:T Engine.AntiAliasingDesc}">
+                    <ListBox x:Name="MsaaPicker" Style="{StaticResource Segmented}" SelectionChanged="Picker_Changed">
+                        <ListBoxItem Content="{l:T Engine.Automatic}" />
+                        <ListBoxItem Content="{l:T Engine.Off}" />
+                        <ListBoxItem Content="{l:T Engine.2x}" />
+                        <ListBoxItem Content="{l:T Engine.4x}" />
+                    </ListBox>
                 </c:SettingRow>
                 <Border Style="{StaticResource RowSeparator}" />
                 <c:SettingRow Title="{l:T Engine.StillGrass}" Description="{l:T Engine.StillGrassDesc}">
@@ -85,15 +107,6 @@
                     <CheckBox x:Name="FreezeLightingToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
                 </c:SettingRow>
                 <Border Style="{StaticResource RowSeparator}" />
-                <c:SettingRow Title="{l:T Mods.RemoveWaterTexture}" Description="{l:T Mods.RemoveWaterTextureDesc}">
-                    <CheckBox x:Name="WaterToggle" Style="{StaticResource Switch}" Click="Water_Click" />
-                </c:SettingRow>
-            </StackPanel>
-        </Border>
-
-        <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Engine.Display}" />
-        <Border Style="{StaticResource GlassPanel}">
-            <StackPanel>
                 <c:SettingRow Title="{l:T Engine.ExclusiveFullscreen}" Description="{l:T Engine.ExclusiveFullscreenDesc}">
                     <CheckBox x:Name="FullscreenToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
                 </c:SettingRow>
@@ -101,12 +114,30 @@
                 <c:SettingRow Title="{l:T Engine.FullResolution}" Description="{l:T Engine.FullResolutionDesc}">
                     <CheckBox x:Name="FullResolutionToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
                 </c:SettingRow>
+                <Border Style="{StaticResource RowSeparator}" />
+                <c:SettingRow Title="{l:T Performance.CPUPriority}" IsStacked="True"
+                              Description="{l:T Performance.CPUPriorityDesc}">
+                    <ListBox x:Name="PriorityPicker" Style="{StaticResource Segmented}" SelectionChanged="Picker_Changed">
+                        <ListBoxItem Content="{l:T Performance.Normal}" />
+                        <ListBoxItem Content="{l:T Performance.AboveNormal}" />
+                        <ListBoxItem Content="{l:T Performance.High}" />
+                    </ListBox>
+                </c:SettingRow>
+                <Border Style="{StaticResource RowSeparator}" />
+                <c:SettingRow Title="{l:T Performance.HighPerformanceGraphicsCard}"
+                              Description="{l:T Performance.HighPerformanceGraphicsCardDesc}">
+                    <CheckBox x:Name="GpuToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
+                </c:SettingRow>
+                <Border Style="{StaticResource RowSeparator}" />
+                <c:SettingRow Title="{l:T Performance.TurnOffFullscreenOptimizatio}"
+                              Description="{l:T Performance.TurnOffFullscreenOptimizatioDesc}">
+                    <CheckBox x:Name="FsoToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
+                </c:SettingRow>
             </StackPanel>
-        </Border>
+        </Expander>
 
-        <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Engine.AdvancedFastFlags}" />
-        <Border Style="{StaticResource GlassPanel}" Padding="18,16">
-            <StackPanel>
+        <Expander Style="{StaticResource Fold}" Header="{l:T Engine.AdvancedFastFlags}">
+            <StackPanel Margin="18,16">
                 <TextBox x:Name="FlagsBox" Style="{StaticResource CodeBox}" TextChanged="FlagsBox_TextChanged" />
 
                 <Border x:Name="FlagError" Style="{StaticResource ErrorBox}" Margin="0,10,0,0" Visibility="Collapsed">
@@ -149,7 +180,10 @@
                 </StackPanel>
                 <TextBox x:Name="AllowlistText" Style="{StaticResource CodeBox}" Margin="0,12,0,0" Height="200" IsReadOnly="True" Visibility="Collapsed" />
             </StackPanel>
-        </Border>
+        </Expander>
+
+        <TextBlock Style="{StaticResource CaptionText}" Margin="6,14,0,0" Text="{l:T Engine.ProfileDesc}" />
+        </StackPanel>
 
     </StackPanel>
 </UserControl>

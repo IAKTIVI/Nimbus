@@ -62,7 +62,6 @@ public partial class LanguageTests
         }
 
         // Keys built from parts in code
-        used.UnionWith(new[] { "Launch", "Engine", "Mods", "Performance", "Integrations", "Widgets", "History", "Profiles", "Appearance", "About" }.Select(p => "Main." + p));
         used.UnionWith(Enumerable.Range(0, 4).Select(i => "Summary.Texture" + i));
         used.UnionWith(Mods.CursorPresets.All.Select(p => "Cursor." + p.Id));
         used.UnionWith(Mods.SoundPresets.All.Select(p => "Sound." + p.Id));

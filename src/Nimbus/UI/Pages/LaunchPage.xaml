@@ -27,10 +27,6 @@
                 <c:SettingRow Title="{l:T Launch.RepairRoblox}" Description="{l:T Launch.RepairRobloxDesc}">
                     <Button x:Name="RepairButton" Content="{l:T Launch.Repair}" Click="Repair_Click" />
                 </c:SettingRow>
-                <Border Style="{StaticResource RowSeparator}" />
-                <c:SettingRow Title="{l:T Launch.Play}" Description="{l:T Launch.PlayDesc}">
-                    <Button Content="{l:T Launch.LaunchRoblox}" Style="{StaticResource PrimaryButton}" Click="Launch_Click" />
-                </c:SettingRow>
             </StackPanel>
         </Border>
 
@@ -57,8 +53,7 @@
             </StackPanel>
         </Border>
 
-        <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Launch.RobloxVersion}" />
-        <Border Style="{StaticResource GlassPanel}">
+        <Expander Style="{StaticResource Fold}" Header="{l:T Launch.RobloxVersion}">
             <StackPanel>
                 <c:SettingRow Title="{l:T Launch.Channel}" IsStacked="True" Description="{l:T Launch.ChannelDesc}">
                     <ListBox x:Name="ChannelPicker" Style="{StaticResource Segmented}" HorizontalAlignment="Left" SelectionChanged="Channel_Changed">
@@ -81,7 +76,7 @@
                 <TextBlock x:Name="PinError" Margin="18,0,18,14" FontSize="12" Foreground="{DynamicResource DangerBrush}"
                            Text="{l:T Launch.ThatDoesnTLook}" Visibility="Collapsed" />
             </StackPanel>
-        </Border>
+        </Expander>
 
     </StackPanel>
 </UserControl>

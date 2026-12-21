@@ -23,19 +23,16 @@ Apps.CloseItWhenRoblox = Le fermer quand Roblox se ferme
 Apps.CloseItWhenRobloxDesc = Seulement si Nimbus l'a lancé. Les programmes que vous avez ouverts vous-même restent ouverts.
 
 # AboutPage
-About.ALightweightRobloxLauncher = Un lanceur Roblox léger.
 About.Updates = Mises à jour
 About.NimbusUpdates = Mises à jour de Nimbus
 About.NimbusUpdatesDesc = Vérification…
 About.Download = Télécharger
 About.UpdateAutomatically = Mettre à jour automatiquement
 About.UpdateAutomaticallyDesc = Installe les nouvelles versions de Nimbus tout seul, juste avant le démarrage de Roblox. Jamais pendant que vous jouez.
-About.Files = Fichiers
 About.NimbusFolder = Dossier de Nimbus
 About.Open = Ouvrir
 About.Logs = Journaux
 About.LogsDesc = Utiles quand quelque chose ne va pas.
-About.StartOver = Recommencer
 About.ResetAllSettings = Réinitialiser tous les réglages
 About.ResetAllSettingsDesc = Remet chaque réglage de Nimbus comme à l'installation. Votre historique de jeux et vos fichiers enregistrés sont conservés.
 About.Reset = Réinitialiser…
@@ -65,21 +62,19 @@ Appearance.PreviewDesc = Affiche la carte de lancement quelques secondes. Roblox
 # EnginePage
 Engine.Profile = Profil
 Engine.ProfileDesc = Les changements s'appliquent au prochain démarrage de Roblox.
-Engine.ChangeProfile = Changer de profil
-Engine.Rendering = Rendu
 Engine.GraphicsAPI = API graphique
 Engine.GraphicsAPIDesc = DirectX 11 ou Vulkan peuvent être plus fluides sur certains PC. Automatique est généralement le mieux.
 Engine.Automatic = Automatique
 Engine.DirectX11 = DirectX 11
 Engine.Vulkan = Vulkan
 Engine.OpenGL = OpenGL
-Engine.AntiAliasing = Anticrénelage
-Engine.AntiAliasingDesc = Lisse les bords crénelés. Désactivé est le plus rapide.
+Engine.AntiAliasing = Bords lisses
+Engine.AntiAliasingDesc = Anticrénelage : lisse les bords crénelés. Désactivé est le plus rapide.
 Engine.Off = Désactivé
 Engine.2x = 2x
 Engine.4x = 4x
 Engine.TextureQuality = Qualité des textures
-Engine.TextureQualityDesc = Plus bas utilise moins de mémoire vidéo et charge plus vite.
+Engine.TextureQualityDesc = Plus bas utilise moins de mémoire vidéo et charge plus vite. L'image ne peut pas le montrer.
 Engine.Lowest = Minimale
 Engine.Low = Basse
 Engine.Medium = Moyenne
@@ -87,7 +82,6 @@ Engine.High = Haute
 Engine.GraphicsQuality = Qualité graphique
 Engine.GraphicsQualityDesc = Fixe le niveau de qualité pour que le curseur de Roblox ne le change pas.
 Engine.Highest = Maximale
-Engine.Visuals = Visuel
 Engine.GraySky = Ciel gris
 Engine.GraySkyDesc = Remplace le ciel par un gris uni. Un peu plus de FPS et une vue plus nette.
 Engine.HideGrass = Masquer l'herbe
@@ -98,12 +92,11 @@ Engine.SimpleMeshes = Modèles simples
 Engine.SimpleMeshesDesc = Affiche des versions moins détaillées des objets complexes. Bien plus de FPS sur les PC lents.
 Engine.FreezeLighting = Figer l'éclairage
 Engine.FreezeLightingDesc = L'éclairage ne se met plus à jour quand les choses bougent. Beaucoup plus de FPS, mais les ombres peuvent sembler fausses.
-Engine.Display = Affichage
 Engine.ExclusiveFullscreen = Plein écran exclusif
 Engine.ExclusiveFullscreenDesc = Appuyez sur Alt+Entrée dans Roblox pour un vrai plein écran. Peut réduire la latence.
 Engine.FullResolution = Pleine résolution
 Engine.FullResolutionDesc = Empêche Roblox de baisser sa résolution quand la mise à l'échelle de Windows dépasse 100 %. Plus net, un peu plus lent.
-Engine.AdvancedFastFlags = FastFlags avancés
+Engine.AdvancedFastFlags = Éditeur de FastFlags
 Engine.Works = Fonctionne
 Engine.IgnoredByRoblox = Ignoré par Roblox
 Engine.ShowAllowedFlags = Voir les flags autorisés
@@ -126,10 +119,10 @@ Integrations.JoinButtonDesc = Ajoute un bouton pour que vos amis Discord rejoign
 Integrations.LetGamesSetYour = Laisser les jeux définir votre statut
 Integrations.LetGamesSetYourDesc = Les jeux compatibles (BloxstrapRPC) peuvent afficher plus d'infos, comme votre niveau ou la carte.
 Integrations.WhileYouPlay = Pendant que vous jouez
-Integrations.ServerLocation = Emplacement du serveur
+Integrations.ServerLocation = Emplacement du serveur en rejoignant
 Integrations.ServerLocationDesc = Une notification avec la ville et le pays du serveur quand vous rejoignez. Seule l'adresse du serveur est recherchée (via ipinfo.io).
 Integrations.GameHistory = Historique des jeux
-Integrations.GameHistoryDesc = Retient les jeux et serveurs où vous avez joué, pour les rejoindre depuis la page Historique.
+Integrations.GameHistoryDesc = Retient les jeux et serveurs où vous avez joué, pour les rejoindre depuis l'accueil.
 Integrations.AutoRejoin = Reconnexion automatique
 Integrations.AutoRejoinDesc = Si vous perdez la connexion ou êtes expulsé pour inactivité, Nimbus rejoint le même serveur. Jusqu'à 3 fois en 10 minutes ; jamais après que vous êtes parti ou que le jeu vous a expulsé.
 Integrations.YourPrograms = Vos programmes
@@ -148,9 +141,6 @@ Launch.UpdateNow = Mettre à jour
 Launch.RepairRoblox = Réparer Roblox
 Launch.RepairRobloxDesc = Télécharge une nouvelle copie de Roblox. Utile si Roblox plante ou ne démarre pas. Vos réglages et mods sont conservés.
 Launch.Repair = Réparer
-Launch.Play = Jouer
-Launch.PlayDesc = Ouvre l'application Roblox via Nimbus.
-Launch.LaunchRoblox = Lancer Roblox
 Launch.Launching = Lancement
 Launch.OpenRobloxLinksWith = Ouvrir les liens Roblox avec Nimbus
 Launch.OpenRobloxLinksWithDesc = Le bouton Jouer de roblox.com passe par Nimbus.
@@ -173,7 +163,7 @@ Launch.VersionDesc = Ressemble à version-5a21b87bbc2641cf
 Launch.ThatDoesnTLook = Cela ne ressemble pas à une version de Roblox.
 
 # ModsPage
-Mods.RemoveWaterTexture = Retirer la texture de l'eau
+Mods.RemoveWaterTexture = Eau transparente
 Mods.RemoveWaterTextureDesc = Masque la texture des vagues pour mieux voir à travers l'eau. La clarté de l'eau dépend aussi des réglages d'eau de chaque jeu.
 Mods.DeathSound = Son de mort
 Mods.WhenYourCharacterDies = Quand votre personnage meurt
@@ -198,7 +188,6 @@ Mods.OpenFolder = Ouvrir le dossier
 Mods.ModsAreAppliedEvery = Les mods sont appliqués à chaque démarrage de Roblox, les mises à jour de Roblox ne les annulent donc jamais. En désactiver un remet le fichier d'origine de Roblox.
 
 # PerformancePage
-Performance.Roblox = Roblox
 Performance.CPUPriority = Priorité CPU
 Performance.CPUPriorityDesc = Donne à Roblox plus de temps processeur qu'aux autres applis. Haute peut ralentir les applis en arrière-plan pendant que vous jouez.
 Performance.Normal = Normale
@@ -206,28 +195,23 @@ Performance.AboveNormal = Supérieure à la normale
 Performance.High = Haute
 Performance.MaxFPS = FPS max
 Performance.RobloxSSetting = Réglage de Roblox
-Performance.Windows = Windows
 Performance.HighPerformanceGraphicsCard = Carte graphique hautes performances
 Performance.HighPerformanceGraphicsCardDesc = Sur les portables à deux puces graphiques, Windows fait tourner Roblox sur la plus rapide.
 Performance.TurnOffFullscreenOptimizatio = Désactiver les optimisations plein écran
 Performance.TurnOffFullscreenOptimizatioDesc = Une option Windows qui peut réduire la latence en plein écran sur certains PC.
-Performance.TheseOnlyChangeRoblox = Elles ne modifient que Roblox, et Nimbus les retire quand vous les désactivez ou le désinstallez.
 Performance.CleanUp = Nettoyage
 Performance.CleanOnEveryLaunch = Nettoyer à chaque lancement
 Performance.CleanOnEveryLaunchDesc = Supprime les journaux Roblox de plus de 3 jours et les fichiers temporaires à chaque lancement de Roblox via Nimbus.
-Performance.PriorityMaxFPSAnd = La priorité, les FPS max et les options Windows s'appliquent au prochain démarrage de Roblox.
 
 # ProfilesPage
-Profiles.Presets = Préréglages
 Profiles.YourProfiles = Vos profils
 Profiles.SaveCurrentSettings = Enregistrer les réglages actuels
-Profiles.SaveCurrentSettingsDesc = Enregistre les réglages de la page Moteur comme nouveau profil.
+Profiles.SaveCurrentSettingsDesc = Enregistre les réglages actuels de cette page comme nouveau profil.
 Profiles.ProfileName = Nom du profil
 Profiles.Save = Enregistrer
 Profiles.Reset = Réinitialiser
 Profiles.RobloxDefaults = Réglages de Roblox
-Profiles.RobloxDefaultsDesc = Désactive toutes les options du moteur. Le plein écran exclusif et les flags avancés restent tels quels.
-Profiles.ProfilesSetTheOptions = Les profils règlent les options de la page Moteur. Les changements s'appliquent au prochain démarrage de Roblox.
+Profiles.RobloxDefaultsDesc = Désactive toutes les options graphiques. Le plein écran exclusif et les FastFlags restent tels quels.
 
 # LaunchWindow
 Card.Starting = Démarrage…
@@ -239,15 +223,7 @@ Card.Cancel = Annuler
 Main.Minimize = Réduire
 Main.Maximize = Agrandir
 Main.Close = Fermer
-Main.Launch = Lancement
-Main.Engine = Moteur
 Main.Mods = Mods
-Main.Performance = Performances
-Main.Integrations = Intégrations
-Main.History = Historique
-Main.Profiles = Profils
-Main.Appearance = Apparence
-Main.About = À propos
 
 # MusicOverlay
 Music.NimbusMusic = Musique Nimbus
@@ -303,12 +279,11 @@ Welcome.FilesInUse = Certains fichiers de Nimbus sont utilisés. Fermez Roblox e
 Main.Restore = Restaurer
 
 # AboutPage (code)
-About.Version = Version {0}
 About.NoRepository = La recherche de mises à jour s'active dès que Nimbus a une page GitHub pour publier ses versions.
 About.Latest = Vous avez la dernière version ({0}).
 About.AvailableAuto = Nimbus {0} est disponible. Il s'installe tout seul au prochain lancement de Roblox.
 About.Available = Nimbus {0} est disponible. Téléchargez-le et lancez-le pour mettre à jour ; vos réglages sont conservés.
-About.ResetConfirm = Réinitialiser tous les réglages de Nimbus ?\n\nLes options du moteur, les mods, les options de performances et vos profils enregistrés sont réinitialisés. Nimbus redémarre ensuite.
+About.ResetConfirm = Réinitialiser tous les réglages de Nimbus ?\n\nLes options graphiques, les mods, les options de performances et vos profils enregistrés sont réinitialisés. Nimbus redémarre ensuite.
 
 # AppearancePage (code)
 Appearance.PictureFilter = Images
@@ -359,16 +334,13 @@ Performance.Skipped = {0} fichiers étaient utilisés et ont été conservés.
 Performance.CleanFailed = Impossible de nettoyer {0} : {1}
 
 # ProfilesPage (code)
-Profiles.PotatoDesc = Le plus de FPS : textures et qualité minimales, sans anticrénelage, ciel gris, sans herbe, modèles simples, éclairage figé.
-Profiles.BalancedDesc = L'apparence normale de Roblox, nette sur les écrans à forte mise à l'échelle.
-Profiles.QualityDesc = Les meilleurs graphismes : textures et niveau de qualité maximaux, anticrénelage 4x.
 Profiles.InUse = Utilisé
-Profiles.NoneSaved = Aucun profil enregistré pour l'instant. Réglez tout sur la page Moteur, puis enregistrez-le ici.
+Profiles.NoneSaved = Aucun profil enregistré pour l'instant. Réglez cette page comme vous l'aimez, puis enregistrez-la ici.
 Profiles.Rename = Renommer
 
 # HistoryPage (code)
 History.Empty = Rien pour l'instant. Les jeux auxquels vous jouez via Nimbus apparaissent ici.
-History.Off = L'historique des jeux est désactivé sur la page Intégrations.
+History.Off = L'historique des jeux est désactivé. Vous pouvez l'activer dans « En jeu ».
 History.By = par {0}
 History.Play = Jouer
 History.JustNow = à l'instant
@@ -388,7 +360,6 @@ Mods.CursorOwn = Le mien
 Mods.FontFilter = Polices
 
 # EnginePage (code)
-Engine.CustomProfile = Personnalisé
 Engine.InvalidJson = Ce n'est pas encore du JSON valide, donc aucun de ces flags ne sera utilisé.
 Engine.CheckLine = Vérifiez la ligne {0}.
 Engine.HideAllowed = Masquer les flags autorisés
@@ -547,7 +518,6 @@ Widgets.ResetCardDesc = Remet la carte musique en haut à droite.
 Widgets.StatsHint = Ils s'affichent sur une ligne en bas de la carte musique. Musique désactivée (ou rien en lecture), la carte n'affiche que cette ligne.
 
 # Widgets page, playtime, death sounds and fonts
-Main.Widgets = Widgets
 Widgets.MenuSection = Menu des widgets
 Widgets.CardSection = Carte musique
 Widgets.StatsSection = Ligne d'infos
@@ -566,3 +536,39 @@ Mods.FontOwn = La mienne
 Mods.FontDownloads = Se télécharge quand tu la choisis
 ModFiles.FontDownloadBad = La police téléchargée n'était pas le fichier attendu, donc Nimbus ne l'a pas utilisée.
 ModFiles.FontDownloadFailed = Impossible de télécharger la police. Vérifie ta connexion internet et réessaie.
+
+# Tabs, Home and previews
+Main.Home = Accueil
+Main.Graphics = Graphismes
+Main.InGame = En jeu
+Main.Settings = Réglages
+Main.FindSetting = Chercher un réglage
+Main.NothingFound = Aucun réglage avec ce nom.
+Home.ContinuePlaying = Continuer à jouer
+Home.RejoinServer = Revenir sur le serveur
+Home.NewServer = Nouveau serveur
+Home.Welcome = Prêt à jouer
+Home.OpenRoblox = Ouvrir Roblox
+Home.GraphicsProfile = Profil graphique
+Home.Last7Days = 7 derniers jours
+Home.RecentGames = Jeux récents
+Home.PlayGame = Jouer à {0}
+Home.ShowAll = Tout afficher
+Home.ShowLess = Afficher moins
+Graphics.Advanced = Avancé
+Graphics.PotatoShort = Le plus de FPS, le rendu le plus simple.
+Graphics.BalancedShort = Le rendu normal de Roblox, bien net.
+Graphics.QualityShort = Les meilleurs graphismes, pour PC puissants.
+Graphics.OwnMix = Votre propre mélange
+Graphics.PreviewAuto = Scène d'exemple en qualité moyenne. Le curseur graphique de Roblox décide.
+Graphics.PreviewNote = Scène d'exemple. Vos jeux seront un peu différents.
+InGame.SampleLocation = Francfort, Allemagne
+InGame.WhilePlaying = En jeu
+InGame.MenuOpen = Menu des widgets ({0})
+InGame.NothingOn = Rien n'est encore activé.
+InGame.SampleSong = Votre chanson
+InGame.SampleArtist = Artiste
+InGame.DiscordNeedsSetup = Nécessite la configuration unique de Discord ci-dessous.
+InGame.DiscordSetup = Configurer Discord
+About.FilesAndReset = Fichiers, réinitialisation et désinstallation
+About.NotAffiliated = Nimbus est un projet de fans et n'est pas affilié à Roblox.

@@ -10,7 +10,7 @@ public partial class AboutPage : UserControl
     public AboutPage()
     {
         InitializeComponent();
-        VersionText.Text = Loc.T("About.Version", AppInfo.Version);
+        VersionText.Text = "Nimbus " + AppInfo.Version;
         FolderRow.Description = Paths.Base;
         AutoUpdateToggle.IsChecked = App.Settings.AutoUpdate;
         Loaded += async (_, _) => await CheckForUpdateAsync();

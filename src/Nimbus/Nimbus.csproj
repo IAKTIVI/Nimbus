@@ -12,7 +12,7 @@
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <RootNamespace>Nimbus</RootNamespace>
     <AssemblyName>Nimbus</AssemblyName>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>Nimbus</Product>
     <Description>A lightweight Roblox launcher</Description>
     <ApplicationIcon>Assets\Nimbus.ico</ApplicationIcon>
@@ -35,6 +35,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\Nimbus.png" />
+    <Resource Include="Assets\Preview\*.jpg" />
     <InternalsVisibleTo Include="Nimbus.Tests" />
     <!-- WPF projects leave these out of the implicit usings -->
     <Using Include="System.IO" />

@@ -141,29 +141,50 @@ internal static partial class Installer
     /// </summary>
     internal static string RemovalCommand()
     {
-        string[] files = [Paths.InstalledExe, OldExe, Paths.StateFile, Path.Combine(Paths.Base, "deploy.lock"), Path.Combine(Paths.Base, "spotify.token")];
+        string[] files = [Paths.InstalledExe, Paths.InstalledExe + OldSuffix + "*", Paths.StateFile, Path.Combine(Paths.Base, "deploy.lock"), Path.Combine(Paths.Base, "spotify.token")];
         string[] folders = [Paths.Versions, Paths.Downloads, Paths.Logs, Paths.ModBackups];
         return "/c ping 127.0.0.1 -n 3 > nul" +
             " & del /f /q " + string.Join(" ", files.Select(f => $"\"{f}\"")) +
             " & rmdir /s /q " + string.Join(" ", folders.Select(f => $"\"{f}\""));
     }
 
-    private static string OldExe => Paths.InstalledExe + ".old";
+    /// <summary>What an update moves the running EXE to; ".old1", ".old2"... while an even older copy still runs from ".old".</summary>
+    private const string OldSuffix = ".old";
 
-    /// <summary>Deletes the EXE an update moved aside, once nothing runs from it anymore.</summary>
-    public static void DeleteOldExe()
+    internal static void MoveAside(string exe)
     {
-        try
+        for (int i = 0; ; i++)
         {
-            if (File.Exists(OldExe))
-                File.Delete(OldExe);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // still running; next time
+            try
+            {
+                File.Move(exe, exe + OldSuffix + (i == 0 ? "" : i.ToString()), overwrite: true);
+                return;
+            }
+            catch (Exception ex) when (i < 9 && (ex is IOException or UnauthorizedAccessException))
+            {
+                // that name is in use too; try the next
+            }
         }
     }
 
+    /// <summary>Deletes the EXEs updates moved aside, once nothing runs from them anymore.</summary>
+    public static void DeleteOldExe()
+    {
+        if (!Directory.Exists(Paths.Base))
+            return;
+
+        foreach (string old in Directory.EnumerateFiles(Paths.Base, Path.GetFileName(Paths.InstalledExe) + OldSuffix + "*"))
+        {
+            try
+            {
+                File.Delete(old);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // still running; next time
+            }
+        }
+    }
     /// <summary>Starts the installed copy of Nimbus (used right after installing).</summary>
     public static void StartInstalled(string arguments = "") =>
         Process.Start(new ProcessStartInfo(Paths.InstalledExe, arguments) { UseShellExecute = false, WorkingDirectory = Paths.Base });
@@ -180,7 +201,7 @@ internal static partial class Installer
             {
                 // A running Nimbus (e.g. the tray helper during a game) keeps its EXE open, but Windows still lets
                 // it be renamed. The old copy keeps running from the new name and is deleted on a later start.
-                File.Move(Paths.InstalledExe, OldExe, overwrite: true);
+                MoveAside(Paths.InstalledExe);
                 File.Copy(Paths.CurrentExe, Paths.InstalledExe);
                 Logger.Info(LogIdent, "Nimbus was running; its old EXE was moved aside");
             }

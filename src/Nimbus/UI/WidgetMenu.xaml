@@ -30,7 +30,7 @@
     <!-- Covers Roblox's game area while open: dimmed game, falling snow, and the widget list in the middle.
          Clicking anywhere outside the list closes it. -->
     <Grid x:Name="Root" Background="#01000000" MouseLeftButtonDown="Root_MouseLeftButtonDown">
-        <Canvas x:Name="Snow" IsHitTestVisible="False" ClipToBounds="True" />
+        <l:SnowFall x:Name="Snow" />
 
         <Border x:Name="Panel" Width="300" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#F01A1A22"
                 BorderBrush="#26FFFFFF" BorderThickness="1" CornerRadius="18" MouseLeftButtonDown="Panel_MouseLeftButtonDown">

@@ -15,6 +15,7 @@ internal static class RobloxApi
 
     private static readonly ConcurrentDictionary<long, GameDetails> Games = new();
     private static readonly ConcurrentDictionary<string, string> Locations = new();
+    private static readonly ConcurrentDictionary<long, string> Covers = new();
 
     /// <summary>Name, creator and icon of the game a place belongs to. Null if Roblox can't be reached.</summary>
     public static async Task<GameDetails?> GetGameAsync(long placeId, CancellationToken ct = default)
@@ -43,6 +44,35 @@ internal static class RobloxApi
             Logger.Warn(LogIdent, $"Game details for place {placeId}: {ex.Message}");
             return null;
         }
+    }
+
+    /// <summary>The wide picture from the game's page. Null if it has none or Roblox can't be reached.</summary>
+    public static async Task<string?> GetCoverAsync(long placeId, CancellationToken ct = default)
+    {
+        if (await GetGameAsync(placeId, ct) is not { UniverseId: > 0 and var universe })
+            return null;
+        if (Covers.TryGetValue(universe, out var cached))
+            return cached;
+
+        try
+        {
+            using var doc = await GetJsonAsync(
+                $"https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds={universe}&countPerUniverse=1&defaults=true&size=768x432&format=Png&isCircular=false", ct);
+            return CoverUrl(doc.RootElement) is { } url ? Covers[universe] = url : null;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or KeyNotFoundException or InvalidOperationException or TaskCanceledException)
+        {
+            Logger.Warn(LogIdent, $"Cover for place {placeId}: {ex.Message}");
+            return null;
+        }
+    }
+
+    internal static string? CoverUrl(JsonElement root)
+    {
+        var data = root.GetProperty("data");
+        if (data.GetArrayLength() == 0 || !data[0].TryGetProperty("thumbnails", out var pictures) || pictures.ValueKind != JsonValueKind.Array || pictures.GetArrayLength() == 0)
+            return null;
+        return pictures[0].TryGetProperty("imageUrl", out var url) && url.GetString() is { Length: > 0 } found ? found : null;
     }
 
     /// <summary>An image URL for a Roblox asset id (for statuses games set through BloxstrapRPC).</summary>

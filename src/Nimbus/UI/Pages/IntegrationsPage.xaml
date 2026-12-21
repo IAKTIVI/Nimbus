@@ -5,20 +5,30 @@
              xmlns:c="clr-namespace:Nimbus.UI.Controls">
     <StackPanel>
 
+        <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Integrations.WhileYouPlay}" />
+        <Border Style="{StaticResource GlassPanel}">
+            <StackPanel>
+                <c:SettingRow Title="{l:T Integrations.ServerLocation}"
+                              Description="{l:T Integrations.ServerLocationDesc}">
+                    <CheckBox x:Name="LocationToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
+                </c:SettingRow>
+                <Border Style="{StaticResource RowSeparator}" />
+                <c:SettingRow Title="{l:T Integrations.AutoRejoin}"
+                              Description="{l:T Integrations.AutoRejoinDesc}">
+                    <CheckBox x:Name="RejoinToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
+                </c:SettingRow>
+                <Border Style="{StaticResource RowSeparator}" />
+                <c:SettingRow Title="{l:T Integrations.GameHistory}" Description="{l:T Integrations.GameHistoryDesc}">
+                    <CheckBox x:Name="HistoryToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
+                </c:SettingRow>
+            </StackPanel>
+        </Border>
+
         <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Integrations.Discord}" />
         <Border Style="{StaticResource GlassPanel}">
             <StackPanel>
-                <c:SettingRow Title="{l:T Integrations.ShowWhatYouRe}" Description="{l:T Integrations.ShowWhatYouReDesc}">
+                <c:SettingRow x:Name="DiscordRow" Title="{l:T Integrations.ShowWhatYouRe}" Description="{l:T Integrations.ShowWhatYouReDesc}">
                     <CheckBox x:Name="DiscordToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
-                </c:SettingRow>
-                <Border Style="{StaticResource RowSeparator}" />
-                <c:SettingRow x:Name="AppIdRow" Title="{l:T Integrations.DiscordApplicationID}" IsStacked="True"
-                              Description="{l:T Integrations.DiscordApplicationIDDesc}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBox x:Name="AppIdBox" Width="230" TextChanged="AppId_TextChanged" />
-                        <Button Content="{l:T Integrations.CreateOne}" Margin="8,0,0,0" Click="CreateApp_Click" />
-                        <TextBlock x:Name="AppIdStatus" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" />
-                    </StackPanel>
                 </c:SettingRow>
                 <Border Style="{StaticResource RowSeparator}" />
                 <c:SettingRow Title="{l:T Integrations.JoinButton}" Description="{l:T Integrations.JoinButtonDesc}">
@@ -30,25 +40,16 @@
                 </c:SettingRow>
             </StackPanel>
         </Border>
-
-        <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Integrations.WhileYouPlay}" />
-        <Border Style="{StaticResource GlassPanel}">
-            <StackPanel>
-                <c:SettingRow Title="{l:T Integrations.ServerLocation}"
-                              Description="{l:T Integrations.ServerLocationDesc}">
-                    <CheckBox x:Name="LocationToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
+        <Expander Style="{StaticResource Fold}" Header="{l:T InGame.DiscordSetup}">
+                <c:SettingRow x:Name="AppIdRow" Title="{l:T Integrations.DiscordApplicationID}" IsStacked="True"
+                              Description="{l:T Integrations.DiscordApplicationIDDesc}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="AppIdBox" Width="230" TextChanged="AppId_TextChanged" />
+                        <Button Content="{l:T Integrations.CreateOne}" Margin="8,0,0,0" Click="CreateApp_Click" />
+                        <TextBlock x:Name="AppIdStatus" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" />
+                    </StackPanel>
                 </c:SettingRow>
-                <Border Style="{StaticResource RowSeparator}" />
-                <c:SettingRow Title="{l:T Integrations.GameHistory}" Description="{l:T Integrations.GameHistoryDesc}">
-                    <CheckBox x:Name="HistoryToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
-                </c:SettingRow>
-                <Border Style="{StaticResource RowSeparator}" />
-                <c:SettingRow Title="{l:T Integrations.AutoRejoin}"
-                              Description="{l:T Integrations.AutoRejoinDesc}">
-                    <CheckBox x:Name="RejoinToggle" Style="{StaticResource Switch}" Click="Toggle_Click" />
-                </c:SettingRow>
-            </StackPanel>
-        </Border>
+        </Expander>
 
         <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Integrations.YourPrograms}" />
         <Border Style="{StaticResource GlassPanel}">

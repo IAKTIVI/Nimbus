@@ -196,10 +196,10 @@ public partial class HistoryPage : UserControl, IPage
         return grid;
     }
 
-    private static void Launch(string link) =>
+    internal static void Launch(string link) =>
         Process.Start(new ProcessStartInfo(Paths.CurrentExe) { UseShellExecute = false, ArgumentList = { link } });
 
-    private static string Ago(DateTimeOffset time)
+    internal static string Ago(DateTimeOffset time)
     {
         var span = DateTimeOffset.UtcNow - time;
         return span.TotalMinutes < 1 ? Loc.T("History.JustNow")

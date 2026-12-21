@@ -4,7 +4,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Shapes;
 using Nimbus.Core;
 
 namespace Nimbus.UI;
@@ -19,9 +18,6 @@ public partial class WidgetMenu : Window
     private static readonly Brush Dim = Frozen(new SolidColorBrush(Color.FromArgb(0x73, 0, 0, 0)));
     private static readonly Brush Clear = Frozen(new SolidColorBrush(Color.FromArgb(0x01, 0, 0, 0))); // still catches clicks
 
-    private readonly List<Flake> _flakes = [];
-    private readonly Random _random = new();
-    private TimeSpan _lastFrame;
     private bool _wantSnow;
 
     /// <summary>A widget was switched on or off.</summary>
@@ -38,7 +34,7 @@ public partial class WidgetMenu : Window
         SizeChanged += (_, _) =>
         {
             if (_wantSnow && ActualWidth > 200)
-                StartSnow();
+                Snow.Start();
         };
         SourceInitialized += (_, _) =>
         {
@@ -117,86 +113,12 @@ public partial class WidgetMenu : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        StopSnow();
+        Snow.Stop();
         base.OnClosed(e);
     }
 
-    // ---------- Snow ----------
-
-    private sealed record Flake(Ellipse Shape, double Speed, double Drift, double Phase)
-    {
-        public double X { get; set; }
-        public double Y { get; set; }
-    }
-
-    private void StartSnow()
-    {
-        if (_flakes.Count > 0 || ActualWidth <= 0)
-            return;
-
-        // About one flake per 18 000 square pixels (≈ 110 on a 1080p window), capped so it stays light.
-        int count = (int)Math.Clamp(ActualWidth * ActualHeight / 18000, 30, 140);
-        for (int i = 0; i < count; i++)
-        {
-            double size = 1.5 + _random.NextDouble() * 3;
-            var shape = new Ellipse { Width = size, Height = size, Fill = Brushes.White, Opacity = 0.35 + _random.NextDouble() * 0.55 };
-            var flake = new Flake(shape, 18 + size * 12 + _random.NextDouble() * 20, 8 + _random.NextDouble() * 18, _random.NextDouble() * Math.PI * 2)
-            {
-                X = _random.NextDouble() * ActualWidth,
-                Y = _random.NextDouble() * ActualHeight,
-            };
-            _flakes.Add(flake);
-            Snow.Children.Add(shape);
-            Canvas.SetLeft(shape, flake.X);
-            Canvas.SetTop(shape, flake.Y);
-        }
-
-        _lastFrame = TimeSpan.Zero;
-        CompositionTarget.Rendering += Animate;
-    }
-
-    /// <summary>Freezes the flakes where they are (while the music card is dragged), and lets them fall again.</summary>
-    internal void PauseSnow(bool pause)
-    {
-        if (_flakes.Count == 0)
-            return;
-        CompositionTarget.Rendering -= Animate;
-        if (!pause)
-        {
-            _lastFrame = TimeSpan.Zero;
-            CompositionTarget.Rendering += Animate;
-        }
-    }
-
-    private void StopSnow()
-    {
-        CompositionTarget.Rendering -= Animate;
-        _flakes.Clear();
-        Snow.Children.Clear();
-    }
-
-    private void Animate(object? sender, EventArgs e)
-    {
-        var now = ((RenderingEventArgs)e).RenderingTime;
-        double seconds = _lastFrame == TimeSpan.Zero ? 0 : Math.Min((now - _lastFrame).TotalSeconds, 0.1);
-        _lastFrame = now;
-        if (seconds <= 0)
-            return;
-
-        double t = now.TotalSeconds;
-        foreach (var flake in _flakes)
-        {
-            flake.Y += flake.Speed * seconds;
-            if (flake.Y > ActualHeight)
-            {
-                flake.Y = -6;
-                flake.X = _random.NextDouble() * ActualWidth;
-            }
-
-            Canvas.SetLeft(flake.Shape, flake.X + Math.Sin(t * 0.8 + flake.Phase) * flake.Drift);
-            Canvas.SetTop(flake.Shape, flake.Y);
-        }
-    }
+    /// <summary>Freezes the flakes while the music card is dragged, and lets them fall again.</summary>
+    internal void PauseSnow(bool pause) => Snow.Pause(pause);
 
     private static Brush Frozen(Brush brush)
     {

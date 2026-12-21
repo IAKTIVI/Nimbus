@@ -1,0 +1,17 @@
+<UserControl x:Class="Nimbus.UI.Pages.InGamePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Nimbus.UI.Controls"
+             xmlns:p="clr-namespace:Nimbus.UI.Pages">
+    <StackPanel>
+
+        <!-- What the options below put over the game; stays in view while they scroll past -->
+        <c:GamePreview x:Name="Preview" Height="300" />
+
+        <StackPanel x:Name="Rows">
+            <p:WidgetsPage x:Name="Widgets" />
+            <p:IntegrationsPage x:Name="Integrations" />
+        </StackPanel>
+
+    </StackPanel>
+</UserControl>

@@ -77,4 +77,35 @@ public class UpdateTests
         Assert.Equal("\"roblox://placeId=1818\"", link.ToArguments());
         Assert.Equal(link, LaunchRequest.Parse([link.ToArguments()]));
     }
+
+    [Fact]
+    public void AnUpdateWorksWhileTwoOlderCopiesStillRun()
+    {
+        string folder = Directory.CreateTempSubdirectory("NimbusMove").FullName;
+        string exe = Path.Combine(folder, "Nimbus.exe");
+        string cmd = Path.Combine(Environment.SystemDirectory, "ping.exe");
+        var running = new List<System.Diagnostics.Process>();
+        try
+        {
+            for (int i = 0; i < 2; i++) // each copy keeps running from the name it was moved to
+            {
+                File.Copy(cmd, exe);
+                running.Add(System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "-n 30 127.0.0.1") { CreateNoWindow = true, UseShellExecute = false })!);
+                Nimbus.Installation.Installer.MoveAside(exe);
+            }
+
+            Assert.False(File.Exists(exe));
+            Assert.Equal(["Nimbus.exe.old", "Nimbus.exe.old1"], Directory.GetFiles(folder).Select(f => Path.GetFileName(f)!).Order());
+        }
+        finally
+        {
+            foreach (var process in running)
+            {
+                process.Kill();
+                process.WaitForExit();
+                process.Dispose();
+            }
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 }

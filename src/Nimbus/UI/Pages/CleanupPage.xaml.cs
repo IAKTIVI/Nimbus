@@ -7,9 +7,9 @@ using Nimbus.UI.Controls;
 
 namespace Nimbus.UI.Pages;
 
-public partial class PerformancePage : UserControl, IPage
+public partial class CleanupPage : UserControl, IPage
 {
-    private const string LogIdent = "PerformancePage";
+    private const string LogIdent = "CleanupPage";
 
     private static (CleanupKind Kind, string Title, string Description)[] CleanupItems =>
     [
@@ -21,61 +21,24 @@ public partial class PerformancePage : UserControl, IPage
     ];
 
     private readonly Dictionary<CleanupKind, (TextBlock Size, Button Clean)> _cleanupRows = [];
-    private bool _loading;
 
-    public PerformancePage()
+    public CleanupPage()
     {
         InitializeComponent();
         BuildCleanupRows();
-        OnShown();
+        CleanOnLaunchToggle.IsChecked = Performance.CleanOnLaunch;
     }
 
     private static PerformanceSettings Performance => App.Settings.Performance;
 
     public void OnShown()
     {
-        _loading = true;
-        PriorityPicker.SelectedIndex = (int)Performance.Priority;
-        FpsPicker.SelectedIndex = Performance.FramerateCap is { } cap ? Array.IndexOf(FramerateCap.Choices, cap) + 1 : 0;
-        GpuToggle.IsChecked = Performance.HighPerformanceGpu;
-        FsoToggle.IsChecked = Performance.DisableFullscreenOptimizations;
         CleanOnLaunchToggle.IsChecked = Performance.CleanOnLaunch;
-        _loading = false;
-
-        RefreshFpsDescription();
         _ = MeasureAsync();
-    }
-
-    private void RefreshFpsDescription()
-    {
-        string text = Loc.T("Performance.FpsInfo");
-        try
-        {
-            if (FramerateCap.Read(FramerateCap.DefaultFile) is { } current)
-                text += " " + (current > 0 ? Loc.T("Performance.FpsNow", current) : Loc.T("Performance.FpsNoLimit"));
-        }
-        catch (IOException ex)
-        {
-            Logger.Warn(LogIdent, ex.Message);
-        }
-
-        FpsRow.Description = text;
-    }
-
-    private void Picker_Changed(object sender, SelectionChangedEventArgs e)
-    {
-        if (_loading)
-            return;
-
-        Performance.Priority = (RobloxPriority)Math.Max(0, PriorityPicker.SelectedIndex);
-        Performance.FramerateCap = FpsPicker.SelectedIndex > 0 ? FramerateCap.Choices[FpsPicker.SelectedIndex - 1] : null;
-        App.SaveSettings();
     }
 
     private void Toggle_Click(object sender, RoutedEventArgs e)
     {
-        Performance.HighPerformanceGpu = GpuToggle.IsChecked == true;
-        Performance.DisableFullscreenOptimizations = FsoToggle.IsChecked == true;
         Performance.CleanOnLaunch = CleanOnLaunchToggle.IsChecked == true;
         App.SaveSettings();
     }

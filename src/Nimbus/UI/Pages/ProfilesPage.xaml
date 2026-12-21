@@ -4,13 +4,6 @@
         xmlns:l="clr-namespace:Nimbus.UI"
              xmlns:c="clr-namespace:Nimbus.UI.Controls">
     <StackPanel>
-
-        <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Profiles.Presets}" />
-        <UniformGrid x:Name="PresetGrid" Columns="3" />
-
-        <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Profiles.YourProfiles}" />
-        <Border Style="{StaticResource GlassPanel}">
-            <StackPanel>
                 <StackPanel x:Name="CustomList" />
                 <Border Style="{StaticResource RowSeparator}" />
                 <c:SettingRow Title="{l:T Profiles.SaveCurrentSettings}" Description="{l:T Profiles.SaveCurrentSettingsDesc}">
@@ -24,18 +17,9 @@
                     </StackPanel>
                 </c:SettingRow>
                 <TextBlock x:Name="NameError" Margin="18,0,18,14" FontSize="12" Foreground="{DynamicResource DangerBrush}" Visibility="Collapsed" />
-            </StackPanel>
-        </Border>
-
-        <TextBlock Style="{StaticResource SectionLabel}" Text="{l:T Profiles.Reset}" />
-        <Border Style="{StaticResource GlassPanel}">
-            <c:SettingRow Title="{l:T Profiles.RobloxDefaults}" Description="{l:T Profiles.RobloxDefaultsDesc}">
-                <Button Content="{l:T Profiles.Reset}" Click="Reset_Click" />
-            </c:SettingRow>
-        </Border>
-
-        <TextBlock Style="{StaticResource CaptionText}" Margin="6,14,0,0"
-                   Text="{l:T Profiles.ProfilesSetTheOptions}" />
-
+                <Border Style="{StaticResource RowSeparator}" />
+                <c:SettingRow Title="{l:T Profiles.RobloxDefaults}" Description="{l:T Profiles.RobloxDefaultsDesc}">
+                    <Button Content="{l:T Profiles.Reset}" Click="Reset_Click" />
+                </c:SettingRow>
     </StackPanel>
 </UserControl>
